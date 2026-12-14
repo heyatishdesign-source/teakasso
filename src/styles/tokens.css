@@ -1,0 +1,83 @@
+:root {
+  /* Core Palette — measured directly from Teakasso Web.pdf & original logo */
+  --olive-top: #2c3308;
+  --olive-deep: #2f3a10;
+  --olive-card: #343f14;
+  --olive-accent: #3a4614;
+  --olive-brand: #284701;
+  --olive-badge: #8c931d;
+  --olive-pill: #f3f2d1;
+
+  --orange-brand: #f46d01;
+  --amber-text: #c85f12;
+  --amber-gold: #ebbc5e;
+  --gold-pill: #f8ca64;
+
+  --surface-page: #ffffff;
+  --surface-header: #fbfaf8;
+  --surface-subnav: #faf9f6;
+  --surface-search: #f5f5f4;
+  --surface-signup: #faf6e9;
+  --surface-peach-circle: #f6e7cf;
+  --surface-icon-tile: #f1f1e5;
+  --surface-cream-card: #f8f7f2;
+  --surface-promo: #f3eee8;
+
+  --ink-primary: #1c1e16;
+  --ink-secondary: #4e5146;
+  --ink-muted: #6b6e64;
+  --border-subtle: #ecebe5;
+  --border-light: #e2e0d7;
+
+  /* Typography */
+  --font-sans: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Alex Brush', cursive;
+
+  /* Layout Containers (relative to 1512px reference frame) */
+  --container-wide: 1360px;
+  --container-content: 1256px;
+  --container-testimonial: 828px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}

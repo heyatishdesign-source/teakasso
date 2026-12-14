@@ -1,0 +1,15 @@
+# Local Netlify folder
+.netlify
+
+# Dependencies & Build Output
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment & Logs
+.env
+.env.*
+!.env.example
+npm-debug.log*
+.DS_Store
