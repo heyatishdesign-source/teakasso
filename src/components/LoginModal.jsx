@@ -37,6 +37,7 @@ export default function LoginModal({
   onLogout,
   onCopyCode,
   onOpenLegal,
+  runWithLoader,
 }) {
   const [countryCode, setCountryCode] = useState('+91');
   const [mobile, setMobile] = useState('');
@@ -132,6 +133,8 @@ export default function LoginModal({
     setChannels((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  const signIn = (message, user) => runWithLoader(message, () => onSuccess(user));
+
   const handleGetOtp = (e) => {
     e.preventDefault();
     const digits = mobile.replace(/\D/g, '');
@@ -140,8 +143,10 @@ export default function LoginModal({
       return;
     }
     setError('');
-    setStep('otp');
-    setResendTimer(30);
+    runWithLoader('Getting your code ready', () => {
+      setStep('otp');
+      setResendTimer(30);
+    });
   };
 
   const handleVerifyOtp = (e) => {
@@ -152,7 +157,7 @@ export default function LoginModal({
       return;
     }
     setError('');
-    onSuccess({
+    signIn('Signing you in', {
       isGuest: false,
       countryCode,
       mobile: mobile.replace(/\D/g, ''),
@@ -164,7 +169,7 @@ export default function LoginModal({
 
   const handleGuest = () => {
     setError('');
-    onSuccess({
+    signIn('Continuing as guest', {
       isGuest: true,
       countryCode: '+91',
       mobile: 'Guest',

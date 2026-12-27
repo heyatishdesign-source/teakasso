@@ -13,22 +13,18 @@ import {
   CloseIcon,
   ChevronRightIcon,
 } from './Icons';
-import { ALL_PRODUCTS } from '../data/catalog';
+import { ALL_PRODUCTS, CATEGORY_KEYS, CATEGORY_META } from '../data/catalog';
 
 const SEARCH_PROMPT = 'Search furniture, collections, or spaces';
 
 const NAV_ITEMS = [
-  { label: 'LIVING', target: 'collections', category: 'LIVING' },
-  { label: 'BEDROOM', target: 'collections', category: 'BEDROOM' },
-  { label: 'DINING', target: 'collections', category: 'DINING' },
-  { label: 'HOME OFFICE', target: 'collections', category: 'HOME OFFICE' },
-  { label: 'STORAGE', target: 'collections', category: 'STORAGE' },
-  { label: 'OUTDOOR', target: 'outdoor-banner', category: 'OUTDOOR' },
-  { label: 'COLLECTIONS', target: 'collections', category: 'ALL' },
-  { label: 'CUSTOM FURNITURE', target: 'make-it-yours', category: 'CUSTOM', isNew: true },
-  { label: 'SALE', target: 'hero', category: 'SALE' },
-  { label: 'SERVICE', target: 'footer', category: null },
-  { label: 'MORE', target: 'about', category: null },
+  ...CATEGORY_KEYS.map((key) => ({
+    label: CATEGORY_META[key].label.toUpperCase(),
+    category: key,
+  })),
+  { label: 'ALL PIECES', category: 'ALL' },
+  { label: 'CUSTOM FURNITURE', target: 'make-it-yours', category: 'CUSTOM' },
+  { label: 'ABOUT', target: 'about', category: null },
 ];
 
 export default function Header({
@@ -107,8 +103,10 @@ export default function Header({
     ? ALL_PRODUCTS.filter(
         (p) =>
           p.name.toLowerCase().includes(normalized) ||
-          p.subtitle.toLowerCase().includes(normalized) ||
-          p.category.toLowerCase().includes(normalized)
+          [p.subtitle, p.category, p.subType, p.look, p.frame, p.cushion]
+            .join(' ')
+            .toLowerCase()
+            .includes(normalized)
       )
     : [];
 
@@ -194,7 +192,7 @@ export default function Header({
                 type="button"
                 className="search-mic-btn"
                 aria-label="Voice search"
-                onClick={() => onNotify('Voice search ready — try searching "teak sofa" or "bed"')}
+                onClick={() => onNotify('Voice search is not available yet. Try typing "lounger" or "round table".')}
               >
                 <MicIcon size={18} color="#26291e" />
               </button>
@@ -224,7 +222,7 @@ export default function Header({
                   ))
                 ) : (
                   <div className="search-empty">
-                    No pieces found for "{query}". Try Orion, Sofa, Bed, Dining, or Outdoor.
+                    No pieces found for "{query}". Try "sofa", "lounger", "rope" or "round table".
                   </div>
                 )}
               </div>
@@ -350,7 +348,6 @@ export default function Header({
               >
                 {item.label}
               </button>
-              {item.isNew && <span className="nav-new-pill">NEW</span>}
               <ChevronRightIcon size={15} className="mobile-nav-chevron" />
             </div>
           ))}

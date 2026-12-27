@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useScrollMotion, smoothScrollTo } from './hooks/useScrollMotion';
 import Preloader from './components/Preloader';
 import Header from './components/Header';
@@ -14,11 +14,34 @@ import Footer from './components/Footer';
 import {
   CartDrawer,
   WishlistDrawer,
-  CollectionModal,
   SimpleActionModal,
 } from './components/Overlays';
 import LoginModal from './components/LoginModal';
+import ChairLoader from './components/ChairLoader';
+import { useLoader } from './hooks/useLoader';
+import CheckoutPage, { RequestSentModal } from './components/CheckoutPage';
 import { ALL_PRODUCTS, CATEGORY_META } from './data/catalog';
+
+/** Cart and wishlist survive a refresh. Only ids and quantities are kept, so prices stay current. */
+const readSaved = (key) => {
+  try {
+    return JSON.parse(window.localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
+};
+const save = (key, value) => {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* private browsing: the cart simply lasts for this visit */
+  }
+};
+
+const checkoutModeFromHash = (hash) => {
+  if (hash === '#/checkout/business') return 'business';
+  return hash.startsWith('#/checkout') ? 'buy' : null;
+};
 
 const findCategoryKeyFromHash = (hash) => {
   if (!hash || !hash.startsWith('#/category/')) return null;
@@ -28,8 +51,22 @@ const findCategoryKeyFromHash = (hash) => {
 };
 
 export default function App() {
-  const [wishlistIds, setWishlistIds] = useState([]);
-  const [cartItems, setCartItems] = useState([]);
+  const [wishlistIds, setWishlistIds] = useState(() => readSaved('teakasso-wishlist'));
+  const [cartItems, setCartItems] = useState(() =>
+    readSaved('teakasso-cart').flatMap(({ id, qty }) => {
+      const product = ALL_PRODUCTS.find((p) => p.id === id);
+      return product && qty > 0 ? [{ ...product, qty }] : [];
+    })
+  );
+  const [checkoutMode, setCheckoutMode] = useState(() => checkoutModeFromHash(window.location.hash));
+  const [sentRequest, setSentRequest] = useState(null);
+  const { loader, run: runWithLoader } = useLoader();
+
+  useEffect(() => {
+    save('teakasso-cart', cartItems.map(({ id, qty }) => ({ id, qty })));
+  }, [cartItems]);
+  useEffect(() => save('teakasso-wishlist', wishlistIds), [wishlistIds]);
+
   const [promoCode, setPromoCode] = useState('');
   const [activeNav, setActiveNav] = useState('');
   const [activeCategory, setActiveCategory] = useState(null);
@@ -47,7 +84,6 @@ export default function App() {
     }
     return null;
   });
-  const [selectedCollection, setSelectedCollection] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [actionModal, setActionModal] = useState(null);
@@ -58,17 +94,40 @@ export default function App() {
   const [wishAnimKey, setWishAnimKey] = useState(0);
 
   const isScrollLocked = Boolean(
-    cartOpen || wishlistOpen || selectedCollection || actionModal || loginModal
+    cartOpen || wishlistOpen || actionModal || loginModal || sentRequest || loader
   );
 
   const { isScrolled } = useScrollMotion(
-    selectedProduct ? selectedProduct.id : selectedCategoryPage ? `cat-${selectedCategoryPage}` : 'home',
+    checkoutMode ? 'checkout' : selectedProduct ? selectedProduct.id : selectedCategoryPage ? `cat-${selectedCategoryPage}` : 'home',
     isScrollLocked
   );
+
+  // Every new page opens at the top, or at the section that was asked for
+  const landAt = useRef(null);
+  const pageKey = checkoutMode ? 'checkout' : selectedProduct?.id || selectedCategoryPage || 'home';
+  const lastPage = useRef(pageKey);
+  useEffect(() => {
+    if (lastPage.current === pageKey) return undefined;
+    lastPage.current = pageKey;
+    const id = requestAnimationFrame(() => {
+      const section = landAt.current && document.getElementById(landAt.current);
+      landAt.current = null;
+      if (section) {
+        smoothScrollTo(section, { offset: -96, immediate: true });
+      } else {
+        window.scrollTo(0, 0);
+        smoothScrollTo(0, { immediate: true });
+      }
+    });
+    return () => cancelAnimationFrame(id);
+  }, [pageKey]);
 
   useEffect(() => {
     const syncFromHash = () => {
       const hash = window.location.hash;
+      const mode = checkoutModeFromHash(hash);
+      setCheckoutMode(mode);
+      if (mode) return;
       if (hash.startsWith('#/product/')) {
         const pid = hash.replace('#/product/', '');
         const found = ALL_PRODUCTS.find((p) => p.id === pid) || null;
@@ -120,7 +179,26 @@ export default function App() {
     notify(`Added ${qtyToAdd > 1 ? `${qtyToAdd} × ` : ''}${product.name} to cart`);
   };
 
+  const openCheckout = (mode) => {
+    setCartOpen(false);
+    setToast('');
+    setCheckoutMode(mode);
+    window.location.hash = mode === 'business' ? '#/checkout/business' : '#/checkout';
+    smoothScrollTo(0, { immediate: true });
+  };
+
+  /** Buy now and Enquire now: the cart holds exactly the quantity shown, never an extra one */
+  const checkoutProduct = (product, qty, mode) => {
+    setCartItems((prev) =>
+      prev.some((i) => i.id === product.id)
+        ? prev.map((i) => (i.id === product.id ? { ...i, qty } : i))
+        : [...prev, { ...product, qty }]
+    );
+    goToCheckout(mode);
+  };
+
   const openProductPage = (product) => {
+    setCheckoutMode(null);
     setSelectedProduct(product);
     if (typeof window !== 'undefined') {
       window.location.hash = `#/product/${product.id}`;
@@ -131,9 +209,10 @@ export default function App() {
   const openCategoryPage = (categoryKey = 'ALL') => {
     const key = CATEGORY_META[categoryKey] ? categoryKey : 'ALL';
     const slug = CATEGORY_META[key].slug;
+    setCheckoutMode(null);
     setSelectedProduct(null);
     setSelectedCategoryPage(key);
-    setActiveCategory(key === 'ALL' || key === 'SALE' ? null : key);
+    setActiveCategory(key === 'ALL' ? null : key);
     if (typeof window !== 'undefined') {
       window.location.hash = `#/category/${slug}`;
       smoothScrollTo(0);
@@ -141,11 +220,13 @@ export default function App() {
   };
 
   const navigateHome = (targetSectionId = null) => {
+    setCheckoutMode(null);
     setSelectedProduct(null);
     setSelectedCategoryPage(null);
     if (
       typeof window !== 'undefined' &&
-      (window.location.hash.startsWith('#/product/') || window.location.hash.startsWith('#/category/'))
+      (window.location.hash.startsWith('#/product/') || window.location.hash.startsWith('#/category/') ||
+        window.location.hash.startsWith('#/checkout'))
     ) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -157,6 +238,40 @@ export default function App() {
     } else if (typeof window !== 'undefined') {
       smoothScrollTo(0);
     }
+  };
+
+  /* The same moves with the chair loader in front, for buttons the visitor taps */
+  const goToCheckout = (mode) => {
+    setCartOpen(false);
+    setToast('');
+    runWithLoader('Opening checkout', () => openCheckout(mode));
+  };
+  const goToProduct = (product) =>
+    runWithLoader(`Opening ${product.name}`, () => openProductPage(product));
+  const goToCategory = (key = 'ALL') => {
+    const target = CATEGORY_META[key] ? key : 'ALL';
+    if (!checkoutMode && !selectedProduct && selectedCategoryPage === target) {
+      smoothScrollTo(0);
+      return;
+    }
+    runWithLoader(`Opening ${CATEGORY_META[target].title}`, () => openCategoryPage(target));
+  };
+  const goHome = (sectionId = null) => {
+    const alreadyHome = !checkoutMode && !selectedProduct && !selectedCategoryPage;
+    if (alreadyHome) navigateHome(sectionId);
+    else
+      runWithLoader('Opening the home page', () => {
+        landAt.current = sectionId;
+        navigateHome();
+      });
+  };
+  const openCustom = () =>
+    runWithLoader('Opening custom furniture', () => setActionModal({ type: 'custom' }));
+  const openLogin = (intent) => {
+    setToast('');
+    runWithLoader(intent === 'signup' ? 'Opening sign up' : 'Opening your account', () =>
+      setLoginModal({ intent })
+    );
   };
 
   const updateCartQty = (id, delta) => {
@@ -181,23 +296,13 @@ export default function App() {
     }
   };
 
-  const completeCheckout = (user) => {
-    setCartOpen(false);
-    setCartItems([]);
-    const who = user && !user.isGuest ? `for +91 ${user.mobile}` : 'as Guest';
-    notify(`Thank you! Your Teakasso order request has been placed (${who}).`);
-  };
-
   const handleLoginSuccess = (userObj) => {
-    const wasCheckout = loginModal?.intent === 'checkout';
     setCurrentUser(userObj);
     setLoginModal(null);
     if (!promoCode) {
       setPromoCode('TEAK10');
     }
-    if (wasCheckout && cartItems.length > 0) {
-      completeCheckout(userObj);
-    } else if (userObj.isGuest) {
+    if (userObj.isGuest) {
       notify('Continuing as guest — 10% OFF code TEAK10 unlocked!');
     } else {
       notify(`Welcome to Teakasso! Signed in with ${userObj.countryCode} ${userObj.mobile}.`);
@@ -232,29 +337,58 @@ export default function App() {
         isLoggedIn={Boolean(currentUser)}
         activeNav={activeNav}
         onNavClick={(item) => setActiveNav(item.label)}
-        onOpenWishlist={() => setWishlistOpen(true)}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenAccount={() => setLoginModal({ intent: 'account' })}
+        onOpenWishlist={() => {
+          setToast('');
+          setWishlistOpen(true);
+        }}
+        onOpenCart={() => {
+          setToast('');
+          setCartOpen(true);
+        }}
+        onOpenAccount={() => openLogin('account')}
         onOpenTrackOrder={() => setActionModal({ type: 'track' })}
         onOpenLocation={() => setActionModal({ type: 'location' })}
-        onSelectCategory={openCategoryPage}
-        onOpenCategoryPage={openCategoryPage}
-        onSelectProduct={openProductPage}
-        onGoHome={navigateHome}
+        onSelectCategory={goToCategory}
+        onOpenCategoryPage={goToCategory}
+        onSelectProduct={goToProduct}
+        onGoHome={goHome}
         onNotify={notify}
       />
 
-      {selectedProduct ? (
+      {checkoutMode ? (
+        <main>
+          <CheckoutPage
+            mode={checkoutMode}
+            items={cartItems}
+            promoCode={promoCode}
+            onChangeMode={(mode) => {
+              setCheckoutMode(mode);
+              window.history.replaceState(null, '', mode === 'business' ? '#/checkout/business' : '#/checkout');
+            }}
+            runWithLoader={runWithLoader}
+            onUpdateQty={updateCartQty}
+            onRemove={removeFromCart}
+            onDone={(result) => {
+              setCartItems([]);
+              setPromoCode('');
+              setSentRequest(result);
+            }}
+            onContinueShopping={() => goToCategory('ALL')}
+          />
+        </main>
+      ) : selectedProduct ? (
         <main>
           <ProductDetailPage
+            key={selectedProduct.id}
             product={selectedProduct}
+            onCheckout={checkoutProduct}
             isWished={wishlistIds.includes(selectedProduct.id)}
             onToggleWishlist={toggleWishlist}
             onAddToCart={addToCart}
-            onSelectProduct={openProductPage}
-            onNavigateHome={navigateHome}
-            onSelectCategory={openCategoryPage}
-            onViewAllProducts={() => openCategoryPage('ALL')}
+            onSelectProduct={goToProduct}
+            onNavigateHome={goHome}
+            onSelectCategory={goToCategory}
+            onViewAllProducts={() => goToCategory('ALL')}
           />
         </main>
       ) : selectedCategoryPage ? (
@@ -264,20 +398,24 @@ export default function App() {
             wishlistIds={wishlistIds}
             onToggleWishlist={toggleWishlist}
             onAddToCart={addToCart}
-            onSelectProduct={openProductPage}
-            onNavigateHome={navigateHome}
-            onOpenCustom={() => setActionModal({ type: 'custom' })}
-            onSelectCategory={openCategoryPage}
+            onSelectProduct={goToProduct}
+            onNavigateHome={goHome}
+            onOpenCustom={openCustom}
+            onSelectCategory={goToCategory}
           />
         </main>
       ) : (
         <main>
-          <HeroSection onCopyCode={copyHeroCode} onScrollTo={scrollToSection} />
+          <HeroSection
+            onCopyCode={copyHeroCode}
+            onScrollTo={scrollToSection}
+            onSelectCategory={goToCategory}
+          />
 
           <PromoBannersSection
-            onOpenSignup={() => setLoginModal({ intent: 'signup' })}
-            onSelectCategory={openCategoryPage}
-            onOpenCustom={() => setActionModal({ type: 'custom' })}
+            onOpenSignup={() => openLogin('signup')}
+            onSelectCategory={goToCategory}
+            onOpenCustom={openCustom}
           />
 
           <AboutSection
@@ -293,38 +431,32 @@ export default function App() {
           <BestsellersSection
             wishlistIds={wishlistIds}
             onToggleWishlist={toggleWishlist}
-            onSelectProduct={openProductPage}
+            onSelectProduct={goToProduct}
             onAddToCart={addToCart}
-            onSelectCategory={openCategoryPage}
-            onViewAllBestsellers={() => openCategoryPage('ALL')}
+            onSelectCategory={goToCategory}
+            onViewAllBestsellers={() => goToCategory('ALL')}
           />
 
-          <StickyScrollStory onOpenCustom={() => setActionModal({ type: 'custom' })} />
+          <StickyScrollStory onOpenCustom={openCustom} />
 
           <CollectionsSection
             activeCategory={activeCategory}
-            onOpenCollection={(col) => openCategoryPage(col.category)}
-            onOpenCustom={() => setActionModal({ type: 'custom' })}
+            onOpenCollection={(col) => goToCategory(col.category)}
+            onOpenCustom={openCustom}
           />
         </main>
       )}
 
       <Footer
-        onSelectCategory={openCategoryPage}
+        onGoHome={goHome}
+        onSelectCategory={goToCategory}
         onOpenTrackOrder={() => setActionModal({ type: 'track' })}
         onOpenInfoModal={(title, body) => setActionModal({ type: 'info', title, body })}
-        onOpenCustom={() => setActionModal({ type: 'custom' })}
+        onOpenCustom={openCustom}
         onNotify={notify}
       />
 
       {/* Interactive Modals & Drawers */}
-      <CollectionModal
-        collection={selectedCollection}
-        onClose={() => setSelectedCollection(null)}
-        onSelectProduct={openProductPage}
-        onAddToCart={addToCart}
-      />
-
       <CartDrawer
         open={cartOpen}
         items={cartItems}
@@ -333,14 +465,7 @@ export default function App() {
         onUpdateQty={updateCartQty}
         onRemove={removeFromCart}
         onApplyPromo={applyPromoCode}
-        onCheckout={() => {
-          if (!currentUser) {
-            setCartOpen(false);
-            setLoginModal({ intent: 'checkout' });
-          } else {
-            completeCheckout(currentUser);
-          }
-        }}
+        onCheckout={goToCheckout}
       />
 
       <WishlistDrawer
@@ -359,6 +484,8 @@ export default function App() {
         modal={actionModal}
         onClose={() => setActionModal(null)}
         onSubmitAction={notify}
+        onRequestSent={setSentRequest}
+        runWithLoader={runWithLoader}
       />
 
       <LoginModal
@@ -367,6 +494,7 @@ export default function App() {
         currentUser={currentUser}
         onClose={() => setLoginModal(null)}
         onSuccess={handleLoginSuccess}
+        runWithLoader={runWithLoader}
         onLogout={() => {
           setCurrentUser(null);
           notify('Signed out of Teakasso account.');
@@ -374,6 +502,17 @@ export default function App() {
         onCopyCode={copyHeroCode}
         onOpenLegal={(title, body) => setActionModal({ type: 'info', title, body })}
       />
+
+      <RequestSentModal
+        result={sentRequest}
+        onClose={() => {
+          const wasCheckout = sentRequest?.mode !== 'custom';
+          setSentRequest(null);
+          if (wasCheckout) goHome();
+        }}
+      />
+
+      <ChairLoader loader={loader} />
 
       {toast && (
         <div className="toast-banner" role="status">

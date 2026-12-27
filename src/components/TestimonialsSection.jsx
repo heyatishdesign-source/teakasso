@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TESTIMONIALS, AVATAR_LIST } from '../data/catalog';
+import { TESTIMONIALS, AVATAR_LIST } from '../data/testimonials';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
 
 export default function TestimonialsSection() {

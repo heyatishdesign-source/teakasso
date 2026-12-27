@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { GiftIcon, RulerPencilIcon, TruckIcon, ShieldCheckIcon, ArrowRightIcon } from './Icons';
-import { OUTDOOR_CAROUSEL_SLIDES } from '../data/catalog';
+import { RANGE_BANNERS } from '../data/catalog';
+import Img from './Img';
 
 export default function PromoBannersSection({ onOpenSignup, onSelectCategory, onOpenCustom }) {
-  // Default index 2 matches the PDF state where the 3rd dot is active ("Outdoor Collection")
-  const [bannerIdx, setBannerIdx] = useState(2);
-  const currentSlide = OUTDOOR_CAROUSEL_SLIDES[bannerIdx];
+  const [bannerIdx, setBannerIdx] = useState(0);
+  const currentSlide = RANGE_BANNERS[bannerIdx];
 
   return (
     <section id="signup-benefits" className="promo-banners-section">
@@ -84,8 +84,9 @@ export default function PromoBannersSection({ onOpenSignup, onSelectCategory, on
           onKeyDown={(e) => e.key === 'Enter' && onOpenCustom()}
         >
           <img
-            src="/images/banner-make-it-yours-bg.jpg"
+            src="/images/banner-make-it-yours-bg.webp"
             alt="Customizable teak armchair in sunlit olive room"
+            loading="lazy"
             className="banner-bg-cover parallax-banner-depth"
           />
 
@@ -128,49 +129,33 @@ export default function PromoBannersSection({ onOpenSignup, onSelectCategory, on
           </div>
         </div>
 
-        {/* Banner 2: Outdoor Collection — Timeless Teak For Open Spaces */}
+        {/* Range banner: photo beside a solid title panel */}
         <div id="outdoor-banner" className="banner-outdoor-wrap" data-reveal="up" style={{ '--delay': '80ms' }}>
           <div className="banner-outdoor" data-parallax>
-            <img
+            <Img
               key={currentSlide.id}
-              src={currentSlide.bgImage}
-              alt={currentSlide.title}
-              className={`banner-bg-cover parallax-banner-depth banner-slide-fade ${bannerIdx < 2 ? 'is-shifted-left' : ''}`}
+              name={currentSlide.image}
+              alt=""
+              sizes="(max-width: 767px) 100vw, 830px"
+              className="range-banner-img banner-slide-fade"
             />
-            {bannerIdx < 2 && <div className="banner-outdoor-cream-overlay" />}
 
-            <div className="banner-outdoor-center">
-              <img
-                src="/images/teakasso-logo.png"
-                alt="Teakasso — Furniture Crafted in Teak"
-                className="banner-outdoor-logo"
-              />
+            <div className="range-banner-copy">
               <h2 className="banner-outdoor-title">{currentSlide.title}</h2>
-              <p className="banner-outdoor-sub">{currentSlide.subtitle}</p>
-              <span className="banner-outdoor-accent" aria-hidden="true" />
+              <button
+                type="button"
+                className="range-banner-btn"
+                onClick={() => onSelectCategory(currentSlide.targetCategory)}
+              >
+                <span>{currentSlide.cta}</span>
+                <ArrowRightIcon size={15} strokeWidth={1.6} />
+              </button>
             </div>
-
-            <button
-              type="button"
-              className="banner-outdoor-btn"
-              onClick={() => {
-                if (currentSlide.targetCategory === 'CUSTOM') {
-                  onOpenCustom();
-                } else {
-                  onSelectCategory(currentSlide.targetCategory);
-                  const el = document.getElementById('collections');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
-            >
-              <span>{currentSlide.cta}</span>
-              <ArrowRightIcon size={15} strokeWidth={1.6} />
-            </button>
           </div>
 
-          {/* 4 Carousel Indicator Dots */}
+          {/* Carousel indicator dots */}
           <div className="banner-outdoor-dots" role="tablist" aria-label="Featured collection banners">
-            {OUTDOOR_CAROUSEL_SLIDES.map((s, idx) => (
+            {RANGE_BANNERS.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"

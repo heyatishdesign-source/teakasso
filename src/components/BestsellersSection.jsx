@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { BESTSELLERS } from '../data/catalog';
+import { FEATURED, CATEGORY_META } from '../data/catalog';
+import Img from './Img';
 import { HeartIcon, ArrowRightIcon } from './Icons';
 
 export default function BestsellersSection({
@@ -35,27 +36,27 @@ export default function BestsellersSection({
     <section id="bestsellers" className="bestsellers-section">
       <div className="container-wide">
         <div className="bestsellers-header" data-reveal="up">
-          <h2 className="bestsellers-title">Bestsellers</h2>
+          <h2 className="bestsellers-title">Featured pieces</h2>
           <button
             type="button"
             className="view-all-link"
             onClick={onViewAllBestsellers}
           >
-            <span>VIEW ALL BESTSELLERS</span>
+            <span>VIEW ALL PIECES</span>
             <ArrowRightIcon size={15} strokeWidth={1.5} />
           </button>
         </div>
 
-        {/* 6-Column Product Cards */}
+        {/* Every range is represented */}
         <div className="bestsellers-grid" data-parallax>
-          {BESTSELLERS.map((product, idx) => {
+          {FEATURED.map((product, idx) => {
             const isWished = wishlistIds.includes(product.id);
             const isAdded = addedId === product.id;
             const isWishPopped = poppedWishId === product.id;
             return (
               <article
                 key={product.id}
-                className="product-card parallax-card-subtle"
+                className="product-card"
                 data-reveal="up"
                 style={{ '--delay': `${idx * 65}ms`, '--col-dir': idx % 2 === 0 ? 1 : -1 }}
               >
@@ -66,7 +67,14 @@ export default function BestsellersSection({
                     onClick={() => onSelectProduct(product)}
                     aria-label={`View ${product.name}`}
                   >
-                    <img src={product.image} alt={product.name} className="product-img" />
+                    <Img
+                      name={product.id}
+                      alt={product.name}
+                      sizes="(max-width: 767px) 50vw, 25vw"
+                      max={960}
+                      className="product-img"
+                      style={{ objectPosition: product.focus }}
+                    />
                   </button>
 
                   <button
@@ -99,7 +107,7 @@ export default function BestsellersSection({
                   onKeyDown={(e) => e.key === 'Enter' && onSelectProduct(product)}
                 >
                   <h3 className="product-name">{product.name}</h3>
-                  <p className="product-subtitle">{product.subtitle}</p>
+                  <p className="product-subtitle">{CATEGORY_META[product.category].title}</p>
                   <div className="product-price">{product.priceFormatted}</div>
                 </div>
               </article>
@@ -109,89 +117,34 @@ export default function BestsellersSection({
 
         {/* Two Side-by-Side Collection Highlight Cards */}
         <div className="split-promos-grid">
-          <div
-            className="split-promo-card"
-            data-reveal="left"
-            data-parallax
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              onSelectCategory('LIVING');
-              const el = document.getElementById('collections');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                onSelectCategory('LIVING');
-              }
-            }}
-          >
-            <img
-              src="/images/promo-living-bg.jpg"
-              alt="Living Collection teak sofa with cushions"
-              className="split-promo-bg parallax-banner-depth"
-            />
-            <div className="split-promo-content">
-              <span className="split-promo-eyebrow">LIVING COLLECTION</span>
-              <span className="split-promo-dash" />
-              <h3 className="split-promo-title">
-                LIVING
-                <br />
-                COLLECTION
-              </h3>
-              <p className="split-promo-copy">
-                Timeless Teak Furniture
-                <br />
-                for Modern Living
-              </p>
-              <span className="split-promo-cta">
-                <span>EXPLORE LIVING</span>
-                <ArrowRightIcon size={15} strokeWidth={1.5} />
+          {[
+            { key: 'LIVING', image: 'promo-living', line: 'Warm teak frames, neutral upholstery.' },
+            { key: 'DINING', image: 'promo-dining', line: 'Solid teak character, clean lines.' },
+          ].map((promo) => (
+            <button
+              key={promo.key}
+              type="button"
+              className="split-promo-card"
+              data-reveal="up"
+              onClick={() => onSelectCategory(promo.key)}
+            >
+              <Img
+                name={promo.image}
+                sizes="(max-width: 767px) 100vw, 50vw"
+                className="split-promo-photo"
+              />
+              <span className="split-promo-foot">
+                <span>
+                  <span className="split-promo-name">{CATEGORY_META[promo.key].title}</span>
+                  <span className="split-promo-line">{promo.line}</span>
+                </span>
+                <span className="split-promo-cta">
+                  <span>Explore {CATEGORY_META[promo.key].title}</span>
+                  <ArrowRightIcon size={15} strokeWidth={1.5} />
+                </span>
               </span>
-            </div>
-          </div>
-
-          <div
-            className="split-promo-card"
-            data-reveal="right"
-            data-parallax
-            role="button"
-            tabIndex={0}
-            onClick={() => {
-              onSelectCategory('DINING');
-              const el = document.getElementById('collections');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                onSelectCategory('DINING');
-              }
-            }}
-          >
-            <img
-              src="/images/promo-dining-bg.jpg"
-              alt="Dining Collection solid teak dining table and chairs"
-              className="split-promo-bg parallax-banner-depth"
-            />
-            <div className="split-promo-content">
-              <span className="split-promo-eyebrow">DINING COLLECTION</span>
-              <span className="split-promo-dash" />
-              <h3 className="split-promo-title">
-                DINING
-                <br />
-                COLLECTION
-              </h3>
-              <p className="split-promo-copy">
-                Gather, Dine
-                <br />
-                and Create Memories
-              </p>
-              <span className="split-promo-cta">
-                <span>EXPLORE DINING</span>
-                <ArrowRightIcon size={15} strokeWidth={1.5} />
-              </span>
-            </div>
-          </div>
+            </button>
+          ))}
         </div>
       </div>
     </section>

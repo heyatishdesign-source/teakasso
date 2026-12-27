@@ -17,8 +17,8 @@ function AnimatedStoryText({ text, index, total, scrollYProgress }) {
     index === 0
       ? [0, end * 0.72, end]
       : index === total - 1
-        ? [Math.max(0, start - 0.04), start + segment * 0.26, 1]
-        : [Math.max(0, start - 0.04), start + segment * 0.28, end - segment * 0.28, end];
+        ? [start, start + segment * 0.26, 1]
+        : [start, start + segment * 0.28, end - segment * 0.28, end];
 
   const opacityOutput =
     index === 0

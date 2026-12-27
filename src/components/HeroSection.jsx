@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { HERO_SLIDES } from '../data/catalog';
+import { HERO_SLIDES, IMG_DIR } from '../data/catalog';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -14,27 +14,27 @@ import {
 
 const SUB_TABS = [
   { id: 'our-story', label: 'Our Story', target: 'about', Icon: ChairOutlineIcon },
-  { id: 'new-arrivals', label: 'New Arrivals', target: 'bestsellers', Icon: LayersIcon },
-  { id: 'teakasso-collection', label: 'Teakasso Collection', target: 'collections', Icon: ChairOutlineIcon },
-  { id: 'best-sellers', label: 'Best Sellers', target: 'bestsellers', Icon: SofaOutlineIcon },
+  { id: 'new-arrivals', label: '2026 Collection', target: 'collections', Icon: LayersIcon },
+  { id: 'best-sellers', label: 'Featured Pieces', target: 'bestsellers', Icon: SofaOutlineIcon },
   { id: 'custom-made', label: 'Custom Made', target: 'make-it-yours', Icon: RosetteIcon },
   { id: 'offers', label: 'Offers', target: 'signup-benefits', Icon: TagIcon },
   { id: 'sustainable', label: 'Sustainable Living', target: 'about', Icon: LeafIcon },
 ];
 
-export default function HeroSection({ onCopyCode, onScrollTo }) {
+export default function HeroSection({ onCopyCode, onScrollTo, onSelectCategory }) {
   const [slideIdx, setSlideIdx] = useState(0);
-  const [activeSubTab, setActiveSubTab] = useState('teakasso-collection');
+  const [activeSubTab, setActiveSubTab] = useState('new-arrivals');
   const [isPaused, setIsPaused] = useState(false);
 
-  // Auto-slide every 3.5 seconds
+  // Auto-slide every 6 seconds, unless the visitor prefers reduced motion
   useEffect(() => {
-    if (isPaused) return undefined;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (isPaused || still) return undefined;
     const timer = setInterval(() => {
       setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 3500);
+    }, 6000);
     return () => clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, slideIdx]);
 
   const prevSlide = () => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
   const nextSlide = () => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
@@ -52,12 +52,35 @@ export default function HeroSection({ onCopyCode, onScrollTo }) {
           className="hero-slider-track"
           style={{ transform: `translate3d(-${slideIdx * 100}%, 0, 0)` }}
         >
-          {HERO_SLIDES.map((slide) => {
+          {HERO_SLIDES.map((slide, idx) => {
             const isDark = slide.theme === 'dark';
             return (
-              <div key={slide.id} className="hero-slide-item">
+              <div
+                key={slide.id}
+                className="hero-slide-item"
+                style={{ '--hero-panel': slide.panel }}
+                aria-hidden={idx !== slideIdx}
+                inert={idx !== slideIdx}
+              >
                 <div className="hero-media-frame parallax-hero-bg">
-                  <img src={slide.bgImage} alt={slide.alt} className="hero-bg-img" />
+                  {/* Phones and tablets get a taller crop so the whole set stays in view */}
+                  <picture>
+                    <source
+                      media="(max-width: 1024px)"
+                      srcSet={`${IMG_DIR}/${slide.image}-tall-1200.webp`}
+                    />
+                    <img
+                      src={`${IMG_DIR}/${slide.image}-1600.webp`}
+                      srcSet={[800, 1600, 2400]
+                        .map((w) => `${IMG_DIR}/${slide.image}-${w}.webp ${w}w`)
+                        .join(', ')}
+                      sizes="(min-width: 1660px) 1060px, 64vw"
+                      alt={slide.alt}
+                      className="hero-bg-img"
+                      style={{ '--tall-focus': slide.tallFocus, '--wide-focus': slide.wideFocus }}
+                      fetchPriority={idx === 0 ? 'high' : 'low'}
+                    />
+                  </picture>
                 </div>
 
                 <div className={`hero-slide-overlay ${isDark ? 'is-dark-theme' : 'is-light-theme'}`}>
@@ -68,22 +91,12 @@ export default function HeroSection({ onCopyCode, onScrollTo }) {
                   </div>
 
                   <h1 className="hero-slide-heading">
-                    {slide.italicFirstLine ? <em>{slide.titleLine1}</em> : slide.titleLine1}
+                    {slide.titleLine1}
                     <br />
                     {slide.titleLine2}
                   </h1>
 
-                  {slide.subtitleLine1 && (
-                    <p className="hero-slide-sub">
-                      {slide.subtitleLine1}
-                      <br />
-                      {slide.subtitleLine2}
-                    </p>
-                  )}
-
-                  {slide.categoryLine && (
-                    <p className="hero-slide-cats">{slide.categoryLine}</p>
-                  )}
+                  {slide.subtitle && <p className="hero-slide-sub">{slide.subtitle}</p>}
 
                   {slide.offerBox && (
                     <div className="hero-slide-offer-wrap">
@@ -105,7 +118,7 @@ export default function HeroSection({ onCopyCode, onScrollTo }) {
                     <button
                       type="button"
                       className={`hero-slide-cta ${slide.ctaStyle}`}
-                      onClick={() => onScrollTo(slide.targetSection)}
+                      onClick={() => onSelectCategory(slide.targetCategory)}
                     >
                       <span>{slide.ctaLabel}</span>
                       <ArrowRightIcon size={15} strokeWidth={1.6} />

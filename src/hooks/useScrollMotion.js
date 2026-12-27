@@ -15,6 +15,7 @@ export function smoothScrollTo(target, options = {}) {
       offset: options.offset ?? (typeof target === 'number' ? 0 : -96),
       duration: options.duration ?? 1.25,
       immediate: Boolean(options.immediate),
+      force: Boolean(options.immediate), // also works while a drawer has paused scrolling
     });
     return;
   }

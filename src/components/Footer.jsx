@@ -1,7 +1,9 @@
 import React from 'react';
+import { CATEGORY_KEYS, CATEGORY_META } from '../data/catalog';
 
 export default function Footer({
   onSelectCategory,
+  onGoHome,
   onOpenTrackOrder,
   onOpenInfoModal,
   onOpenCustom,
@@ -14,6 +16,7 @@ export default function Footer({
     }
     const el = document.getElementById(sectionId);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+    else onGoHome(sectionId);
   };
 
   return (
@@ -24,18 +27,10 @@ export default function Footer({
           <div className="footer-col">
             <h4 className="footer-col-title">COLLECTIONS</h4>
             <ul className="footer-links">
-              {[
-                { label: 'Living', cat: 'LIVING' },
-                { label: 'Sofas', cat: 'SOFA' },
-                { label: 'Bedroom', cat: 'BEDROOM' },
-                { label: 'Dining', cat: 'DINING' },
-                { label: 'Outdoor', cat: 'OUTDOOR' },
-                { label: 'Storage', cat: 'STORAGE' },
-                { label: 'Study', cat: 'HOME OFFICE' },
-              ].map((item) => (
-                <li key={item.label}>
-                  <button type="button" onClick={() => scrollToAndFilter(item.cat)}>
-                    {item.label}
+              {CATEGORY_KEYS.map((key) => (
+                <li key={key}>
+                  <button type="button" onClick={() => scrollToAndFilter(key)}>
+                    {CATEGORY_META[key].title}
                   </button>
                 </li>
               ))}

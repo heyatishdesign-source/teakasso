@@ -28,7 +28,7 @@ export default function AboutSection({ onOpenStory }) {
         <div className="about-center" data-reveal="scale" data-parallax>
           <div className="about-leaf-frame parallax-about-float">
             <img
-              src="/images/about-teak-armrest.png"
+              src="/images/about-teak-armrest.webp"
               alt="Macro detail of curved solid teak furniture armrest and woven linen cushion"
               className="about-leaf-img"
             />

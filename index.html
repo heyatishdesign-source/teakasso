@@ -13,6 +13,43 @@
     />
   </head>
   <body>
+    <!-- Netlify reads these at deploy time so it can receive requests sent from the site -->
+    <form name="order" data-netlify="true" netlify-honeypot="company-website" hidden>
+      <input name="name" />
+      <input name="mobile" />
+      <input name="email" />
+      <input name="address" />
+      <input name="city" />
+      <input name="pincode" />
+      <input name="payBy" />
+      <input name="items" />
+      <input name="total" />
+      <input name="promo" />
+      <input name="reference" />
+      <input name="company-website" />
+    </form>
+    <form name="business-enquiry" data-netlify="true" netlify-honeypot="company-website" hidden>
+      <input name="name" />
+      <input name="company" />
+      <input name="mobile" />
+      <input name="email" />
+      <input name="city" />
+      <input name="businessType" />
+      <input name="gst" />
+      <input name="notes" />
+      <input name="items" />
+      <input name="total" />
+      <input name="promo" />
+      <input name="reference" />
+      <input name="company-website" />
+    </form>
+    <form name="custom-furniture" data-netlify="true" netlify-honeypot="company-website" hidden>
+      <input name="name" />
+      <input name="contact" />
+      <input name="notes" />
+      <input name="reference" />
+      <input name="company-website" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

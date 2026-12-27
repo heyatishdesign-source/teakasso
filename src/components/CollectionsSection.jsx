@@ -1,5 +1,6 @@
 import React from 'react';
-import { COLLECTIONS } from '../data/catalog';
+import { COLLECTIONS, countIn } from '../data/catalog';
+import Img from './Img';
 import { ArrowRightIcon } from './Icons';
 
 export default function CollectionsSection({ activeCategory, onOpenCollection, onOpenCustom }) {
@@ -26,7 +27,7 @@ export default function CollectionsSection({ activeCategory, onOpenCollection, o
                 type="button"
                 data-reveal="up"
                 style={{ '--delay': `${(idx % 4) * 75 + Math.floor(idx / 4) * 90}ms`, '--col-dir': idx % 2 === 0 ? 1 : -1 }}
-                className={`collection-card parallax-card-subtle ${isSelected ? 'is-highlighted' : ''}`}
+                className={`collection-card ${isSelected ? 'is-highlighted' : ''}`}
                 onClick={() => {
                   if (col.category === 'CUSTOM') {
                     onOpenCustom();
@@ -35,21 +36,25 @@ export default function CollectionsSection({ activeCategory, onOpenCollection, o
                   }
                 }}
               >
-                <img
-                  src={col.image}
-                  alt={`${col.titleTop} ${col.titleBottom}`}
-                  className="collection-card-img"
-                />
-
-                <div className="collection-card-top">
-                  <div className="collection-card-label">
-                    <span>{col.titleTop}</span>
-                    <span>{col.titleBottom}</span>
-                  </div>
-                  <span className="collection-card-arrow">
-                    <ArrowRightIcon size={18} strokeWidth={1.45} color="#26291e" />
+                <span className="collection-card-photo">
+                  <Img
+                    name={col.cover}
+                    sizes="(max-width: 767px) 50vw, 25vw"
+                    max={960}
+                    className="collection-card-img"
+                  />
+                </span>
+                <span className="collection-card-foot">
+                  <span>
+                    <span className="collection-card-name">{col.title}</span>
+                    <span className="collection-card-count">
+                      {col.category === 'CUSTOM'
+                        ? 'Made to your size'
+                        : `${countIn(col.category)} ${countIn(col.category) === 1 ? 'piece' : 'pieces'}`}
+                    </span>
                   </span>
-                </div>
+                  <ArrowRightIcon size={18} strokeWidth={1.45} color="#26291e" />
+                </span>
               </button>
             );
           })}
