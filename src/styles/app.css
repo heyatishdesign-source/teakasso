@@ -7919,3 +7919,857 @@
     flex-shrink: 0;
   }
 }
+
+/* ==========================================================================
+   HEADER MENU: Our Products, About Us, Contact Us
+   ========================================================================== */
+.header-nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: clamp(20px, 2.2vw, 34px);
+  margin-left: clamp(8px, 2vw, 30px);
+  flex-shrink: 0;
+}
+
+.header-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #191b13;
+  white-space: nowrap;
+}
+
+.header-nav-link > span {
+  position: relative;
+  padding: 6px 0;
+}
+
+.header-nav-link > span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1.5px;
+  background-color: var(--orange-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-nav-link:hover > span::after,
+.header-nav-link.is-active > span::after {
+  transform: scaleX(1);
+}
+
+.header-nav-link svg {
+  transform: rotate(90deg);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.header-nav-link[aria-expanded='true'] svg {
+  transform: rotate(-90deg);
+}
+
+.header-nav-link:focus-visible > span,
+.mega-list button:focus-visible,
+.drawer-products button:focus-visible,
+.store-badge-btn:focus-visible {
+  outline: 2px solid var(--olive-badge);
+  outline-offset: 3px;
+}
+
+.header-search-wrap {
+  max-width: 480px;
+  min-width: 170px;
+  margin: 0 8px 0 auto;
+}
+
+.search-typewriter > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.main-header-wrap.is-menu-open {
+  background-color: var(--surface-header);
+}
+
+/* The panel: category names on the left, photos running to the right edge */
+.mega-menu {
+  --page-gutter: max(24px, calc((100vw - 1408px) / 2 + 24px));
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: calc(var(--page-gutter) + 270px) minmax(0, 1fr);
+  max-height: calc(100vh - 96px);
+  overflow: hidden auto;
+  background-color: var(--surface-header);
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s 0.28s;
+}
+
+.mega-menu.is-open {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+}
+
+.mega-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background-color: rgba(20, 24, 7, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.mega-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mega-list {
+  padding: 22px 20px 22px var(--page-gutter);
+}
+
+.mega-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mega-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  font-size: 17px;
+  text-align: left;
+  color: var(--ink-primary);
+  transition: color 0.18s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mega-list button:hover,
+.mega-list button.is-active {
+  color: var(--amber-text);
+  transform: translateX(6px);
+}
+
+.mega-list-more {
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--border-light);
+}
+
+.mega-list-more button {
+  font-size: 14.5px;
+  color: var(--ink-secondary);
+}
+
+.mega-photos {
+  position: relative;
+  min-height: 480px;
+}
+
+.mega-photo-row {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.34s ease, visibility 0s 0.34s;
+}
+
+.mega-photo-row.is-shown {
+  opacity: 1;
+  visibility: inherit;
+  z-index: 1;
+  transition-delay: 0s;
+}
+
+.mega-photo {
+  position: relative;
+  overflow: hidden;
+  background-color: #e9e4d8;
+}
+
+.mega-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mega-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(18, 20, 8, 0.74) 0%, rgba(18, 20, 8, 0.34) 26%, rgba(18, 20, 8, 0) 50%);
+}
+
+.mega-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-color: rgba(18, 20, 8, 0.3);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.mega-photos.is-pointed .mega-photo:not(.is-active)::before {
+  opacity: 1;
+}
+
+.mega-photos.is-pointed .mega-photo.is-active img {
+  transform: scale(1.04);
+}
+
+.mega-photo-copy {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 26px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.mega-photo-name {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.3vw, 34px);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.mega-photo-count {
+  font-size: 14px;
+}
+
+@media (min-width: 921px) {
+  .primary-nav-wrap {
+    display: none;
+  }
+}
+
+@media (min-width: 921px) and (max-width: 1180px) {
+  .main-header-inner {
+    gap: 12px;
+  }
+  .header-nav {
+    gap: 18px;
+    margin-left: 4px;
+  }
+  .header-nav-link {
+    font-size: 13.5px;
+  }
+  .header-actions {
+    gap: 14px;
+  }
+  .mega-menu {
+    grid-template-columns: calc(var(--page-gutter) + 216px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 920px) {
+  .header-nav,
+  .mega-scrim {
+    display: none;
+  }
+  .header-search-wrap {
+    max-width: none;
+    margin: 0 6px;
+  }
+  .nav-item-slot.is-products {
+    border-bottom: none;
+  }
+  .mobile-nav-chevron {
+    pointer-events: none;
+    transition: transform 0.24s ease;
+  }
+  .mobile-nav-chevron.is-open {
+    transform: rotate(90deg);
+  }
+  .drawer-products {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid #efede3;
+  }
+  .drawer-products button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    font-size: 13.5px;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--ink-primary);
+  }
+  .drawer-products img {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .drawer-products .is-custom {
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 6px;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .header-search-wrap {
+    margin: 2px 0 0;
+  }
+}
+
+/* Ten collection tiles: two even rows */
+@media (min-width: 921px) {
+  .collections-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Contact window */
+.contact-lines {
+  margin: 0;
+}
+
+.contact-lines > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.contact-lines dt {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+
+.contact-lines dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--olive-deep);
+}
+
+.contact-lines a:hover {
+  color: var(--amber-text);
+}
+
+/* Footer: three link columns and the app column */
+.footer-grid {
+  grid-template-columns: 1fr 1fr 1fr 1.4fr;
+}
+
+@media (max-width: 920px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-col:first-child {
+    grid-row: span 2;
+  }
+}
+
+@media (max-width: 359px) {
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* "Coming Soon" note under an app store button, in the gap kept free for it */
+.footer-store-badges {
+  margin-bottom: 46px;
+}
+
+.store-badge-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.store-soon {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  z-index: 3;
+  padding: 6px 13px;
+  border-radius: 6px;
+  background-color: var(--gold-pill);
+  color: var(--olive-top);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: storeSoon 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.store-soon::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-bottom-color: var(--gold-pill);
+  border-top: 0;
+}
+
+@keyframes storeSoon {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -8px) scale(0.92);
+  }
+  10%,
+  88% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-menu,
+  .mega-scrim,
+  .mega-photo-row,
+  .mega-photo img,
+  .mega-list button,
+  .header-nav-link svg {
+    transition: none;
+  }
+  .store-soon {
+    animation: none;
+  }
+}
+
+.modal-card:focus {
+  outline: none;
+}
+
+.header-nav-link:focus-visible {
+  outline: none;
+}
+
+/* The narrowest laptop header: room for the search words comes first */
+@media (min-width: 921px) and (max-width: 1000px) {
+  .search-mic-btn {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   ABOUT US PAGE
+   ========================================================================== */
+.ab-page {
+  background: #f8f7f2;
+  padding-top: clamp(36px, 5vw, 72px);
+}
+
+.ab-title {
+  margin: 0 0 clamp(14px, 1.8vw, 26px);
+  font-family: var(--font-serif);
+  font-size: clamp(56px, 8vw, 116px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--olive-deep);
+}
+
+.ab-banner img {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  object-position: 50% 62%;
+  border-radius: 14px;
+}
+
+.ab-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 24px clamp(32px, 4vw, 56px);
+  align-items: end;
+  padding: clamp(30px, 3.6vw, 52px) 0 clamp(48px, 6vw, 88px);
+}
+
+.ab-statement {
+  grid-column: 1 / span 2;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 2.75vw, 40px);
+  font-weight: 500;
+  line-height: 1.16;
+  color: var(--olive-deep);
+  text-wrap: balance;
+}
+
+.ab-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+/* Two columns of text beside the certificate, which runs the height of both rows */
+.ab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  grid-template-rows: auto 1fr;
+  gap: clamp(44px, 4.6vw, 64px) clamp(32px, 4vw, 56px);
+  padding-bottom: clamp(64px, 7.5vw, 108px);
+}
+
+.ab-cert {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+}
+
+.ab-label {
+  display: inline-block;
+  margin: 0 0 clamp(20px, 2.2vw, 30px);
+  padding-bottom: 5px;
+  border-bottom: 2px solid var(--orange-brand);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--olive-deep);
+}
+
+.ab-lead {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(23px, 1.95vw, 27px);
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--olive-deep);
+  text-wrap: pretty;
+}
+
+.ab-block .ab-lead + .ab-text,
+.ab-block .ab-text + .ab-text {
+  margin-top: 16px;
+}
+
+.ab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--olive-deep);
+}
+
+.ab-link span {
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+.ab-link svg {
+  transform: rotate(-45deg);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ab-link:hover {
+  color: var(--amber-text);
+}
+
+.ab-link:hover svg {
+  transform: rotate(-45deg) translateX(4px);
+}
+
+.ab-link:focus-visible {
+  outline: 2px solid var(--olive-badge);
+  outline-offset: 4px;
+}
+
+.ab-closing {
+  padding: clamp(60px, 7vw, 104px) 0 clamp(64px, 7.4vw, 110px);
+  background: #ece8d8;
+  text-align: center;
+}
+
+.ab-closing p {
+  max-width: 21em;
+  margin: 18px auto 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(29px, 3.3vw, 46px);
+  font-weight: 500;
+  line-height: 1.14;
+  color: var(--olive-deep);
+  text-wrap: balance;
+}
+
+.ab-closing .container-content > svg {
+  margin: 0 auto;
+  display: block;
+}
+
+/* The certificate. Every size inside it follows its own width, so it scales like a picture. */
+.cert-scene {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  aspect-ratio: 1 / 1.2;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #343f14 url('/images/about-certificate-wall.webp') center / cover;
+}
+
+.cert-paper {
+  position: relative;
+  width: 79cqw;
+  height: 106cqw;
+  padding: 3cqw;
+  background: linear-gradient(155deg, #fffdf6, #f7f1e1);
+  color: var(--olive-deep);
+  box-shadow: 0 0.4cqw 0.8cqw rgba(16, 20, 4, 0.32), -2.4cqw 4cqw 7cqw rgba(16, 20, 4, 0.46);
+}
+
+.cert-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #a5622a;
+  stroke-width: 0.8;
+  opacity: 0.17;
+}
+
+.cert-frame {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5.4cqw 5.6cqw 4.4cqw;
+  border: 0.3cqw solid var(--olive-accent);
+  outline: 0.15cqw solid rgba(58, 70, 20, 0.5);
+  outline-offset: -1.5cqw;
+  text-align: center;
+}
+
+.cert-frame p {
+  margin: 0;
+}
+
+.cert-logo {
+  width: 25cqw;
+  height: auto;
+}
+
+.cert-frame .cert-kicker {
+  margin-top: 4cqw;
+  font-size: 2.9cqw;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #a04a10;
+}
+
+.cert-frame .cert-title {
+  margin-top: 1cqw;
+  font-family: var(--font-serif);
+  font-size: 11cqw;
+  font-weight: 600;
+  line-height: 0.96;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.cert-title em {
+  display: block;
+  font-weight: 500;
+  color: var(--amber-text);
+}
+
+.cert-frame .cert-text {
+  margin-top: 3.4cqw;
+  font-size: 2.95cqw;
+  line-height: 1.58;
+  color: #3d4231;
+  text-wrap: balance;
+}
+
+.cert-foot {
+  width: 100%;
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cert-issuer {
+  min-width: 27cqw;
+  padding: 0 0 1cqw;
+  text-align: left;
+}
+
+.cert-issuer span {
+  display: block;
+  font-size: 2.6cqw;
+  color: #5d614f;
+}
+
+.cert-issuer strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 5cqw;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cert-seal {
+  width: 18cqw;
+  height: 18cqw;
+  fill: none;
+  stroke: rgba(248, 226, 168, 0.75);
+  stroke-width: 0.8;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(60, 30, 5, 0.35));
+}
+
+.cert-seal .cert-seal-base {
+  fill: #a8551a;
+  stroke: none;
+}
+
+.cert-seal text {
+  fill: #fdeec6;
+  stroke: none;
+  font-family: var(--font-sans);
+  font-size: 9.6px;
+  font-weight: 600;
+}
+
+.cert-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.42;
+}
+
+@media (max-width: 920px) {
+  .ab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .ab-cert {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: min(560px, 100%);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .ab-banner img {
+    aspect-ratio: 4 / 3;
+  }
+  .ab-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .ab-statement {
+    grid-column: auto;
+  }
+  .ab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .ab-cert {
+    grid-row: 3;
+  }
+  .ab-lead {
+    font-size: 25px;
+  }
+}
+
+/* On phones the certificate fills more of its photo and its small print grows */
+@container (max-width: 430px) {
+  .cert-paper {
+    width: 87cqw;
+    height: 109cqw;
+  }
+  .cert-frame .cert-title {
+    font-size: 12.2cqw;
+  }
+  .cert-frame .cert-text {
+    margin-top: 3cqw;
+    font-size: max(12px, 3.4cqw);
+    line-height: 1.5;
+  }
+  .cert-frame .cert-kicker,
+  .cert-issuer span {
+    font-size: max(12px, 3.4cqw);
+  }
+  .cert-issuer strong {
+    font-size: 5.6cqw;
+  }
+}
+
+/* Small laptops: the photo runs as tall as the text beside it */
+@media (min-width: 921px) and (max-width: 1240px) {
+  .ab-cert {
+    container-type: inline-size;
+  }
+  .ab-cert .cert-scene {
+    height: 100%;
+    aspect-ratio: auto;
+    min-height: 132cqw;
+  }
+  .ab-cert .cert-paper {
+    width: 86cqw;
+    height: 118cqw;
+  }
+  .ab-cert .cert-text {
+    font-size: max(12px, 3.4cqw);
+  }
+}
+
+/* The smallest phones: a taller certificate, so its text keeps a readable size */
+@media (max-width: 370px) {
+  .ab-cert .cert-scene {
+    aspect-ratio: 1 / 1.36;
+  }
+  .ab-cert .cert-paper {
+    width: 90cqw;
+    height: 126cqw;
+  }
+}

@@ -32,19 +32,22 @@ export default function ProductDetailPage({
   // Same range first, then the rest of the collection
   const others = ALL_PRODUCTS.filter((p) => p.id !== product.id);
   const relatedProducts = [
-    ...others.filter((p) => p.category === product.category),
-    ...others.filter((p) => p.category !== product.category && p.featured),
+    ...(product.indoor ? others.filter((p) => p.indoor) : []),
+    ...others.filter((p) => p.category === product.category && !(product.indoor && p.indoor)),
+    ...others.filter((p) => p.category !== product.category && p.featured && !(product.indoor && p.indoor)),
   ].slice(0, 4);
 
   const specs = [
     ['Includes', product.includes],
-    ['Seating', product.seatsNote || (product.seats === 1 ? 'One person' : `Up to ${product.seats} people`)],
+    ['Seating', product.seatsNote || (product.seats === 1 ? 'One person' : product.seats ? `Up to ${product.seats} people` : null)],
     ['Shape', product.shape],
-    ['Weave and surface', product.look],
+    product.indoor
+      ? ['Material', `${product.look}, confirmed with your order`]
+      : ['Weave and surface', product.look],
     ['Frame', product.frame],
     ['Cushions', product.cushion],
     ['Size', product.dimensions || 'Shared with your order'],
-  ];
+  ].filter(([, value]) => value);
 
   const handleAdd = () => {
     onAddToCart(product, qty);

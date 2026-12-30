@@ -18,6 +18,7 @@ const FILTERS = [
 ];
 
 const FRAME_DOTS = {
+  'Walnut tones': '#5b3823',
   'Warm teak tones': '#a5622a',
   'Light and natural': '#d8b384',
   'White and pale': '#eeeae0',
@@ -34,7 +35,7 @@ const COMPARE_ROWS = [
 ];
 
 const optionsFor = (products, filter) => {
-  const values = [...new Set(products.map((p) => p[filter.id]))];
+  const values = [...new Set(products.map((p) => p[filter.id]).filter(Boolean))];
   return filter.order ? filter.order.filter((v) => values.includes(v)) : values.sort();
 };
 
@@ -83,7 +84,7 @@ export default function CategoryPage({
       FILTERS.every((f) => !picked[f.id]?.length || picked[f.id].includes(p[f.id]))
     );
     if (sortBy === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-    if (sortBy === 'seats') list.sort((a, b) => b.seats - a.seats);
+    if (sortBy === 'seats') list.sort((a, b) => (b.seats || 0) - (a.seats || 0));
     if (sortBy === 'price-asc') list.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
     if (sortBy === 'price-desc') list.sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     return list;
@@ -93,7 +94,7 @@ export default function CategoryPage({
     (f) => f.options.length > 1
   );
   const hasFilters = products.length > 1 && activeFilters.length > 0;
-  const coverIsWide = ALL_PRODUCTS.some((p) => p.id === meta.cover && p.wide);
+  const coverIsWide = meta.coverIsWide || ALL_PRODUCTS.some((p) => p.id === meta.cover && p.wide);
   const elsewhere = CATEGORY_KEYS.filter((k) => k !== key).map((k) =>
     FEATURED.find((p) => p.category === k)
   );
@@ -222,6 +223,7 @@ export default function CategoryPage({
               eager
               sizes="(max-width: 767px) 100vw, 62vw"
               style={{ objectPosition: meta.coverFocus }}
+              alt=""
             />
           </div>
         </header>
@@ -467,7 +469,7 @@ export default function CategoryPage({
                     <tr key={field}>
                       <td>{label}</td>
                       {compareProducts.map((p) => (
-                        <td key={p.id}>{p[field]}</td>
+                        <td key={p.id}>{p[field] || 'None'}</td>
                       ))}
                     </tr>
                   ))}

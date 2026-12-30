@@ -5,6 +5,9 @@
  * What is written from the photos: product names, seats, look and cushion colour.
  * What the deck does NOT contain: prices, dimensions, confirmed materials, stock.
  *
+ * The indoor pieces come from the client file "Tikasso Indoor Selection" (marked `indoor`, with
+ * the PDF page in `page`). It asks for walnut / warm timber and neutral fabric, specs to be confirmed.
+ *
  * To publish a price, set `price: 64995` on a product. The site then shows "₹ 64,995"
  * and adds it to the cart total. Until then it shows "Price on order".
  * To publish a size, set `dimensions: '214 cm W × 88 cm D × 78 cm H'`.
@@ -22,7 +25,7 @@ export const CATEGORY_META = {
     label: 'All Pieces',
     cover: 'li-corner-armchairs',
     description:
-      'A curated collection of dining, lounge, swing and poolside designs.',
+      'A curated collection of dining, lounge, bedroom, study, swing and poolside designs.',
   },
   'OUTDOOR DINING': {
     slug: 'outdoor-dining',
@@ -46,6 +49,7 @@ export const CATEGORY_META = {
     label: 'Dining',
     cover: 'di-square-teak',
     tile: 'di-square-teak-d1',
+    menuTile: 'di-white-wicker',
     description:
       'Solid teak character and a clean architectural profile make outdoor dining feel elevated.',
   },
@@ -56,7 +60,25 @@ export const CATEGORY_META = {
     cover: 'li-slatted-teak',
     tile: 'li-sculpted-rope',
     description:
-      'Warm teak frames pair beautifully with neutral upholstery for timeless outdoor lounging.',
+      'Warm teak frames pair beautifully with neutral upholstery for timeless lounging, outdoors and in.',
+  },
+  BEDROOM: {
+    slug: 'bedroom',
+    title: 'Bedroom',
+    label: 'Bedroom',
+    cover: 'br-walnut-bed',
+    coverFocus: '50% 45%',
+    tileFocus: '56% 50%',
+    description: 'Warm wood and soft, neutral upholstery for a calm bedroom setting.',
+  },
+  STUDY: {
+    slug: 'study',
+    title: 'Study',
+    label: 'Study',
+    cover: 'cover-study',
+    coverIsWide: true,
+    tile: 'st-executive-desk',
+    description: 'Sculpted walnut tones and considered storage for a quiet place to work.',
   },
   'DESIGNER CHAIRS': {
     slug: 'designer-chairs',
@@ -91,6 +113,8 @@ export const CATEGORY_KEYS = [
   'OUTDOOR LIVING',
   'DINING',
   'LIVING',
+  'BEDROOM',
+  'STUDY',
   'DESIGNER CHAIRS',
   'POOLSIDE',
   'SWING',
@@ -170,14 +194,14 @@ const RAW = [
 
   /* ---------- OUTDOOR LIVING ---------- */
   {
-    id: 'ol-rope-wood-sofa', slide: 9, category: 'OUTDOOR LIVING', featured: 2, details: 1,
+    id: 'ol-rope-wood-sofa', slide: 9, category: 'OUTDOOR LIVING', featured: 5, details: 1,
     name: 'Rope and Wood Sofa Set', subType: 'Sofa sets', seats: 5, shape: 'Sofa, chairs and table',
     look: 'Rope weave', frame: 'Warm teak tone', cushion: 'Off-white',
     includes: 'Three-seat sofa, 2 armchairs and a round coffee table',
     description: 'Rope-wrapped arms and backs on wooden plinths, with deep neutral cushions and a low round coffee table.',
   },
   {
-    id: 'ol-cane-pair', slide: 18, category: 'OUTDOOR LIVING', featured: 7, details: 2, focus: '50% 82%',
+    id: 'ol-cane-pair', slide: 18, category: 'OUTDOOR LIVING', featured: 11, details: 2, focus: '50% 82%',
     name: 'Cane-Back Armchair Pair', subType: 'Chair and table sets', seats: 2, shape: 'Chairs and table',
     look: 'Cane weave', frame: 'Warm teak tone', cushion: 'Terracotta pink',
     includes: '2 armchairs and a round side table',
@@ -221,7 +245,7 @@ const RAW = [
     description: 'A marbled stone-look top on a round pedestal, with four soft-grey rope chairs that angle out at the arms.',
   },
   {
-    id: 'di-white-wicker', slide: 17, category: 'DINING', featured: 3, details: 1, focus: '50% 70%',
+    id: 'di-white-wicker', slide: 17, category: 'DINING', featured: 4, details: 1, focus: '50% 70%',
     name: 'White Wicker Round Set', subType: 'Dining sets', seats: 4, shape: 'Round table',
     look: 'Wicker weave', frame: 'White', cushion: 'Mustard',
     includes: 'Round glass-top table and 4 chairs',
@@ -251,7 +275,7 @@ const RAW = [
     description: 'Rounded frames strung with open rope, a compact loveseat, two chairs and a drum-shaped table.',
   },
   {
-    id: 'li-corner-armchairs', slide: 26, category: 'LIVING', featured: 4, details: 1, focus: '50% 72%',
+    id: 'li-corner-armchairs', slide: 26, category: 'LIVING', featured: 7, details: 1, focus: '50% 72%',
     name: 'Corner Sofa Set with Barrel Chairs', subType: 'Corner sofas', seats: 7, shape: 'L-shaped sofa',
     look: 'Rope weave', frame: 'Light wood tone', cushion: 'Cream',
     includes: 'Corner sofa, 2 barrel chairs and a coffee table',
@@ -300,9 +324,49 @@ const RAW = [
     description: 'A generous corner sofa in close-woven dark wicker with plump beige cushions and a square table with a lower shelf.',
   },
 
+  {
+    id: 'li-walnut-sofa', indoor: true, page: 5, category: 'LIVING', featured: 3, details: 1,
+    name: 'Contemporary Three-Seater Sofa', subType: 'Sofas', seats: 3, shape: 'Straight sofa',
+    look: 'Walnut / warm timber', frame: 'Walnut tone', cushion: 'Sand',
+    includes: 'One sofa',
+    description: 'A three-seater for indoors, with sculpted timber arms that loop down into the legs and neutral upholstered cushions.',
+  },
+  {
+    id: 'li-organic-coffee-table', indoor: true, page: 8, category: 'LIVING', featured: 9, details: 1,
+    name: 'Sculptural Coffee Table', subType: 'Tables', seats: null, shape: 'Rectangular table',
+    look: 'Walnut / warm timber', frame: 'Walnut tone', cushion: null,
+    includes: 'One coffee table',
+    description: 'A low statement table for indoors. The thick top rests on an organic timber base, carved open like branches.',
+  },
+  {
+    id: 'li-round-side-table', indoor: true, page: 3, category: 'LIVING', details: 1,
+    name: 'Accent Side Table', subType: 'Tables', seats: null, shape: 'Round table',
+    look: 'Walnut / warm timber', frame: 'Walnut tone', cushion: null,
+    includes: 'One side table',
+    description: 'A sculptural side table for indoors, with a rounded top on curved wooden legs that meet at the centre.',
+  },
+
+  /* ---------- BEDROOM ---------- */
+  {
+    id: 'br-walnut-bed', indoor: true, page: 4, category: 'BEDROOM', featured: 2, details: 1, focus: '56% 50%',
+    name: 'Upholstered Bed', subType: 'Beds', seats: null, shape: 'Double bed',
+    look: 'Walnut / warm timber', frame: 'Walnut tone', cushion: 'Neutral fabric',
+    includes: 'One bed frame with upholstered headboard',
+    description: 'A warm wood frame that sweeps up around a tall, softly upholstered headboard, for a calm bedroom.',
+  },
+
+  /* ---------- STUDY ---------- */
+  {
+    id: 'st-executive-desk', indoor: true, page: 6, category: 'STUDY', featured: 6, details: 1,
+    name: 'Executive Desk with Chair', subType: 'Desks', seats: 1, shape: 'Rectangular desk',
+    look: 'Walnut / warm timber', frame: 'Walnut tone', cushion: 'Neutral fabric',
+    includes: 'Desk with side storage and a matching chair',
+    description: 'A walnut-finish desk with drawers built into the sides, paired with a curved-back upholstered chair.',
+  },
+
   /* ---------- DESIGNER CHAIRS ---------- */
   {
-    id: 'dc-sage-armchair', slide: 15, category: 'DESIGNER CHAIRS', featured: 5, details: 0,
+    id: 'dc-sage-armchair', slide: 15, category: 'DESIGNER CHAIRS', featured: 8, details: 0,
     name: 'Sage Rope Armchair', subType: 'Armchairs', seats: 1, shape: 'High back',
     look: 'Rope weave', frame: 'Warm teak tone', cushion: 'Beige',
     includes: 'One chair with back pillow',
@@ -339,7 +403,7 @@ const RAW = [
   {
     id: 'dc-sculpted-arm', slide: 17, category: 'DESIGNER CHAIRS', details: 0,
     name: 'Sculpted-Arm Lounge Chair', subType: 'Lounge chairs', seats: 1, shape: 'Upright lounge',
-    look: 'Solid wood frame', frame: 'Dark wood tone', cushion: 'Oatmeal',
+    look: 'Solid wood frame', frame: 'Walnut tone', cushion: 'Oatmeal',
     includes: 'One chair',
     description: 'Sculpted wooden arms with oval cut-outs, a softly rounded back and a thick upholstered seat.',
   },
@@ -353,7 +417,7 @@ const RAW = [
 
   /* ---------- POOLSIDE ---------- */
   {
-    id: 'po-canopy-daybed', slide: 36, category: 'POOLSIDE', featured: 6, details: 1, focus: '40% 60%',
+    id: 'po-canopy-daybed', slide: 36, category: 'POOLSIDE', featured: 10, details: 1, focus: '40% 60%',
     name: 'Canopy Daybed', subType: 'Daybeds', seats: 2, shape: 'Double daybed',
     look: 'Solid wood frame', frame: 'Warm teak tone', cushion: 'Cream',
     includes: 'Daybed with mattress, bolsters and cushions',
@@ -418,7 +482,7 @@ const RAW = [
 
   /* ---------- SWING ---------- */
   {
-    id: 'sw-canopy-swing', slide: 38, category: 'SWING', featured: 8, details: 2,
+    id: 'sw-canopy-swing', slide: 38, category: 'SWING', featured: 12, details: 2,
     name: 'Canopy Swing Sofa', subType: 'Swings', seats: 3, shape: 'Freestanding swing',
     look: 'Rope weave', frame: 'Warm teak tone', cushion: 'Beige',
     includes: 'Swing sofa, frame, canopy and cushions',
@@ -426,9 +490,10 @@ const RAW = [
   },
 ];
 
-const seatGroupOf = (n) => (n === 1 ? 'Single' : n <= 3 ? '2 to 3' : n <= 5 ? '4 to 5' : '6 or more');
+const seatGroupOf = (n) => (!n ? null : n === 1 ? 'Single' : n <= 3 ? '2 to 3' : n <= 5 ? '4 to 5' : '6 or more');
 const frameGroupOf = (f) => {
   const s = f.toLowerCase();
+  if (/walnut/.test(s)) return 'Walnut tones';
   if (/white|pale|taupe|light grey/.test(s)) return 'White and pale';
   if (/charcoal|black|dark/.test(s)) return 'Charcoal and dark';
   if (/teak|golden|rich/.test(s)) return 'Warm teak tones';

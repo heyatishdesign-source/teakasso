@@ -10,6 +10,7 @@ import StickyScrollStory from './components/StickyScrollStory';
 import CollectionsSection from './components/CollectionsSection';
 import ProductDetailPage from './components/ProductDetailPage';
 import CategoryPage from './components/CategoryPage';
+import AboutPage from './components/AboutPage';
 import Footer from './components/Footer';
 import {
   CartDrawer,
@@ -68,7 +69,6 @@ export default function App() {
   useEffect(() => save('teakasso-wishlist', wishlistIds), [wishlistIds]);
 
   const [promoCode, setPromoCode] = useState('');
-  const [activeNav, setActiveNav] = useState('');
   const [activeCategory, setActiveCategory] = useState(null);
 
   const [selectedProduct, setSelectedProduct] = useState(() => {
@@ -84,6 +84,7 @@ export default function App() {
     }
     return null;
   });
+  const [aboutOpen, setAboutOpen] = useState(() => window.location.hash === '#/about');
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [actionModal, setActionModal] = useState(null);
@@ -98,13 +99,13 @@ export default function App() {
   );
 
   const { isScrolled } = useScrollMotion(
-    checkoutMode ? 'checkout' : selectedProduct ? selectedProduct.id : selectedCategoryPage ? `cat-${selectedCategoryPage}` : 'home',
+    checkoutMode ? 'checkout' : aboutOpen ? 'about-page' : selectedProduct ? selectedProduct.id : selectedCategoryPage ? `cat-${selectedCategoryPage}` : 'home',
     isScrollLocked
   );
 
   // Every new page opens at the top, or at the section that was asked for
   const landAt = useRef(null);
-  const pageKey = checkoutMode ? 'checkout' : selectedProduct?.id || selectedCategoryPage || 'home';
+  const pageKey = checkoutMode ? 'checkout' : aboutOpen ? 'about-page' : selectedProduct?.id || selectedCategoryPage || 'home';
   const lastPage = useRef(pageKey);
   useEffect(() => {
     if (lastPage.current === pageKey) return undefined;
@@ -127,6 +128,7 @@ export default function App() {
       const hash = window.location.hash;
       const mode = checkoutModeFromHash(hash);
       setCheckoutMode(mode);
+      setAboutOpen(hash === '#/about');
       if (mode) return;
       if (hash.startsWith('#/product/')) {
         const pid = hash.replace('#/product/', '');
@@ -182,6 +184,7 @@ export default function App() {
   const openCheckout = (mode) => {
     setCartOpen(false);
     setToast('');
+    setAboutOpen(false);
     setCheckoutMode(mode);
     window.location.hash = mode === 'business' ? '#/checkout/business' : '#/checkout';
     smoothScrollTo(0, { immediate: true });
@@ -199,6 +202,7 @@ export default function App() {
 
   const openProductPage = (product) => {
     setCheckoutMode(null);
+    setAboutOpen(false);
     setSelectedProduct(product);
     if (typeof window !== 'undefined') {
       window.location.hash = `#/product/${product.id}`;
@@ -210,6 +214,7 @@ export default function App() {
     const key = CATEGORY_META[categoryKey] ? categoryKey : 'ALL';
     const slug = CATEGORY_META[key].slug;
     setCheckoutMode(null);
+    setAboutOpen(false);
     setSelectedProduct(null);
     setSelectedCategoryPage(key);
     setActiveCategory(key === 'ALL' ? null : key);
@@ -221,12 +226,13 @@ export default function App() {
 
   const navigateHome = (targetSectionId = null) => {
     setCheckoutMode(null);
+    setAboutOpen(false);
     setSelectedProduct(null);
     setSelectedCategoryPage(null);
     if (
       typeof window !== 'undefined' &&
       (window.location.hash.startsWith('#/product/') || window.location.hash.startsWith('#/category/') ||
-        window.location.hash.startsWith('#/checkout'))
+        window.location.hash.startsWith('#/checkout') || window.location.hash === '#/about')
     ) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
@@ -250,14 +256,14 @@ export default function App() {
     runWithLoader(`Opening ${product.name}`, () => openProductPage(product));
   const goToCategory = (key = 'ALL') => {
     const target = CATEGORY_META[key] ? key : 'ALL';
-    if (!checkoutMode && !selectedProduct && selectedCategoryPage === target) {
+    if (!checkoutMode && !aboutOpen && !selectedProduct && selectedCategoryPage === target) {
       smoothScrollTo(0);
       return;
     }
     runWithLoader(`Opening ${CATEGORY_META[target].title}`, () => openCategoryPage(target));
   };
   const goHome = (sectionId = null) => {
-    const alreadyHome = !checkoutMode && !selectedProduct && !selectedCategoryPage;
+    const alreadyHome = !checkoutMode && !aboutOpen && !selectedProduct && !selectedCategoryPage;
     if (alreadyHome) navigateHome(sectionId);
     else
       runWithLoader('Opening the home page', () => {
@@ -265,6 +271,20 @@ export default function App() {
         navigateHome();
       });
   };
+  const goToAbout = () => {
+    if (aboutOpen && !checkoutMode) {
+      smoothScrollTo(0);
+      return;
+    }
+    runWithLoader('Opening About Us', () => {
+      setCheckoutMode(null);
+      setSelectedProduct(null);
+      setSelectedCategoryPage(null);
+      setAboutOpen(true);
+      window.location.hash = '#/about';
+    });
+  };
+  const openContact = () => setActionModal({ type: 'contact' });
   const openCustom = () =>
     runWithLoader('Opening custom furniture', () => setActionModal({ type: 'custom' }));
   const openLogin = (intent) => {
@@ -335,8 +355,7 @@ export default function App() {
         wishAnimKey={wishAnimKey}
         isScrolled={isScrolled}
         isLoggedIn={Boolean(currentUser)}
-        activeNav={activeNav}
-        onNavClick={(item) => setActiveNav(item.label)}
+        onProductsPage={!checkoutMode && !aboutOpen && Boolean(selectedProduct || selectedCategoryPage)}
         onOpenWishlist={() => {
           setToast('');
           setWishlistOpen(true);
@@ -349,7 +368,10 @@ export default function App() {
         onOpenTrackOrder={() => setActionModal({ type: 'track' })}
         onOpenLocation={() => setActionModal({ type: 'location' })}
         onSelectCategory={goToCategory}
-        onOpenCategoryPage={goToCategory}
+        onOpenCustom={openCustom}
+        onOpenContact={openContact}
+        onOpenAbout={goToAbout}
+        onAboutPage={aboutOpen && !checkoutMode}
         onSelectProduct={goToProduct}
         onGoHome={goHome}
         onNotify={notify}
@@ -374,6 +396,14 @@ export default function App() {
               setSentRequest(result);
             }}
             onContinueShopping={() => goToCategory('ALL')}
+          />
+        </main>
+      ) : aboutOpen ? (
+        <main>
+          <AboutPage
+            onExplore={() => goToCategory('ALL')}
+            onOpenCustom={openCustom}
+            onOpenContact={openContact}
           />
         </main>
       ) : selectedProduct ? (
@@ -418,15 +448,7 @@ export default function App() {
             onOpenCustom={openCustom}
           />
 
-          <AboutSection
-            onOpenStory={() =>
-              setActionModal({
-                type: 'info',
-                title: 'Our Story — Furniture Crafted in Teak',
-                body: 'Born from a reverence for seasoned Grade-A teak and clean architectural silhouettes, Teakasso crafts heirloom indoor and outdoor furniture built to weather decades of warm family living.',
-              })
-            }
-          />
+          <AboutSection onOpenStory={goToAbout} />
 
           <BestsellersSection
             wishlistIds={wishlistIds}
@@ -448,9 +470,9 @@ export default function App() {
       )}
 
       <Footer
+        onOpenAbout={goToAbout}
         onGoHome={goHome}
         onSelectCategory={goToCategory}
-        onOpenTrackOrder={() => setActionModal({ type: 'track' })}
         onOpenInfoModal={(title, body) => setActionModal({ type: 'info', title, body })}
         onOpenCustom={openCustom}
         onNotify={notify}

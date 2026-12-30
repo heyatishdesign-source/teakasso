@@ -34,6 +34,7 @@ It shows for at least 2.7 seconds, and longer on a slow connection. To change th
 `LOADER_MIN_MS` in `src/hooks/useLoader.js`. The drawing is in `src/components/ChairLoader.jsx`.
 
 ## Where things are
+- `src/data/about.js`: all text on the About Us page, including the certificate
 - `src/data/catalog.js`: categories, products, front banners
 - `public/images/collection`: product and banner photos in several sizes
 - `archive`: the old demo products and images (not published)

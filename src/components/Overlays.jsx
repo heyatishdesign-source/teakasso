@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { CloseIcon, MapPinIcon } from './Icons';
 import { formatINR } from '../data/catalog';
 import { cartTotals } from './CheckoutPage';
@@ -162,6 +162,13 @@ export function WishlistDrawer({ open, items, onClose, onToggleWishlist, onMoveT
   );
 }
 
+const DIALOG_NAMES = {
+  location: 'Check delivery availability',
+  track: 'Track your order',
+  custom: 'Custom furniture request',
+  contact: 'Contact us',
+};
+
 export function SimpleActionModal({ modal, onClose, onSubmitAction, onRequestSent, runWithLoader }) {
   const [customState, setCustomState] = useState('');
   const [pincode, setPincode] = useState('560001');
@@ -171,11 +178,50 @@ export function SimpleActionModal({ modal, onClose, onSubmitAction, onRequestSen
   const [orderResult, setOrderResult] = useState('');
   const [customNote, setCustomNote] = useState('');
 
+  // Keyboard: focus moves into the window, Tab stays in it, Escape closes it, focus goes back after
+  const card = useRef(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  const isOpen = Boolean(modal);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const before = document.activeElement;
+    card.current?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab' || !card.current) return;
+      const stops = [...card.current.querySelectorAll('button, a[href], input, textarea')];
+      const [first, final] = [stops[0], stops[stops.length - 1]];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || at === card.current)) {
+        e.preventDefault();
+        final.focus();
+      } else if (!e.shiftKey && (at === final || !card.current.contains(at))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      before?.focus?.({ preventScroll: true });
+    };
+  }, [isOpen]);
+
   if (!modal) return null;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card modal-compact" onClick={(e) => e.stopPropagation()} data-lenis-prevent>
+      <div
+        ref={card}
+        className="modal-card modal-compact"
+        role="dialog"
+        aria-modal="true"
+        aria-label={DIALOG_NAMES[modal.type] || modal.title}
+        tabIndex={-1}
+        onClick={(e) => e.stopPropagation()}
+        data-lenis-prevent
+      >
         <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close">
           <CloseIcon size={18} />
         </button>
@@ -315,6 +361,27 @@ export function SimpleActionModal({ modal, onClose, onSubmitAction, onRequestSen
                 {customState === 'sending' ? 'Sending…' : 'Send request'}
               </button>
             </form>
+          </div>
+        )}
+
+        {modal.type === 'contact' && (
+          <div className="modal-form-wrap">
+            <h3>Contact Us</h3>
+            <p>Our teak specialists are here to help every day, 10:00 AM to 10:00 PM.</p>
+            <dl className="contact-lines">
+              <div>
+                <dt>Call us</dt>
+                <dd>
+                  <a href="tel:18001238322">1800-123-8322</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Email us</dt>
+                <dd>
+                  <a href="mailto:support@teakasso.com">support@teakasso.com</a>
+                </dd>
+              </div>
+            </dl>
           </div>
         )}
 

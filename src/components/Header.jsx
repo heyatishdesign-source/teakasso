@@ -13,19 +13,18 @@ import {
   CloseIcon,
   ChevronRightIcon,
 } from './Icons';
+import MegaMenu from './MegaMenu';
+import Img from './Img';
 import { ALL_PRODUCTS, CATEGORY_KEYS, CATEGORY_META } from '../data/catalog';
 
-const SEARCH_PROMPT = 'Search furniture, collections, or spaces';
+const LONG_PROMPT = 'Search furniture, collections, or spaces';
+const SHORT_PROMPT = 'Search furniture'; // small laptops, where the box is narrower
+const NARROW = '(min-width: 921px) and (max-width: 1240px)';
 
-const NAV_ITEMS = [
-  ...CATEGORY_KEYS.map((key) => ({
-    label: CATEGORY_META[key].label.toUpperCase(),
-    category: key,
-  })),
-  { label: 'ALL PIECES', category: 'ALL' },
-  { label: 'CUSTOM FURNITURE', target: 'make-it-yours', category: 'CUSTOM' },
-  { label: 'ABOUT', target: 'about', category: null },
-];
+/* The menu waits a moment before opening, so passing over it on the way to the search
+   does nothing, and before closing, so a slip of the mouse does not lose it. */
+const OPEN_WAIT = 220;
+const CLOSE_WAIT = 260;
 
 export default function Header({
   wishlistCount,
@@ -40,12 +39,14 @@ export default function Header({
   onOpenTrackOrder,
   onOpenLocation,
   onSelectCategory,
-  onOpenCategoryPage,
+  onOpenCustom,
+  onOpenContact,
+  onOpenAbout,
+  onAboutPage,
   onSelectProduct,
   onGoHome,
   onNotify,
-  activeNav,
-  onNavClick,
+  onProductsPage,
 }) {
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
@@ -53,6 +54,50 @@ export default function Header({
   const [charCount, setCharCount] = useState(0);
   const [isFadingPrompt, setIsFadingPrompt] = useState(false);
   const searchRef = useRef(null);
+  const [prompt, setPrompt] = useState(() =>
+    window.matchMedia(NARROW).matches ? SHORT_PROMPT : LONG_PROMPT
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const update = () => {
+      setPrompt(mq.matches ? SHORT_PROMPT : LONG_PROMPT);
+      setCharCount(0);
+    };
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerProducts, setDrawerProducts] = useState(true);
+  const menuTimer = useRef(null);
+  const menuTrigger = useRef(null);
+  const lastPointer = useRef('');
+
+  const setMenu = (open, wait = 0) => {
+    clearTimeout(menuTimer.current);
+    if (wait) menuTimer.current = setTimeout(() => setMenuOpen(open), wait);
+    else setMenuOpen(open);
+  };
+  const hoverMenu = (open) => (e) => {
+    if (e.pointerType === 'mouse') setMenu(open, open ? OPEN_WAIT : CLOSE_WAIT);
+  };
+  const go = (action) => {
+    setMenu(false);
+    setMobileMenuOpen(false);
+    action();
+  };
+
+  useEffect(() => () => clearTimeout(menuTimer.current), []);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    setSearchFocused(false); // the menu and the search results never overlap
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenu(false);
+      menuTrigger.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     function handleOutside(e) {
@@ -74,7 +119,7 @@ export default function Header({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReduced) {
-      setCharCount(SEARCH_PROMPT.length);
+      setCharCount(prompt.length);
       return undefined;
     }
 
@@ -84,7 +129,7 @@ export default function Header({
         setIsFadingPrompt(false);
         setCharCount(0);
       }, 340);
-    } else if (charCount < SEARCH_PROMPT.length) {
+    } else if (charCount < prompt.length) {
       timer = setTimeout(() => {
         setCharCount((c) => c + 1);
       }, 42);
@@ -96,7 +141,7 @@ export default function Header({
     }
 
     return () => clearTimeout(timer);
-  }, [charCount, isFadingPrompt, query]);
+  }, [charCount, isFadingPrompt, query, prompt]);
 
   const normalized = query.trim().toLowerCase();
   const matches = normalized
@@ -132,7 +177,17 @@ export default function Header({
       </div>
 
       {/* Main Sticky Header Row */}
-      <div className={`main-header-wrap ${isScrolled ? 'is-scrolled' : ''}`}>
+      <div
+        className={`mega-scrim ${menuOpen ? 'is-open' : ''}`}
+        onClick={() => setMenu(false)}
+        aria-hidden="true"
+      />
+      <div
+        className={`main-header-wrap ${isScrolled ? 'is-scrolled' : ''} ${menuOpen ? 'is-menu-open' : ''}`}
+        onBlur={(e) => {
+          if (menuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false);
+        }}
+      >
         <div className="container-wide main-header-inner">
           <a
             href="#hero"
@@ -154,6 +209,47 @@ export default function Header({
             />
           </a>
 
+          {/* Our Products, About Us, Contact Us */}
+          <nav className="header-nav" aria-label="Main navigation">
+            <button
+              ref={menuTrigger}
+              type="button"
+              className={`header-nav-link ${menuOpen || onProductsPage ? 'is-active' : ''}`}
+              aria-expanded={menuOpen}
+              aria-controls="products-menu"
+              onPointerEnter={hoverMenu(true)}
+              onPointerLeave={hoverMenu(false)}
+              onPointerDown={(e) => {
+                lastPointer.current = e.pointerType;
+              }}
+              onClick={(e) => {
+                // A mouse click opens every piece. Touch and keyboard open and close the menu.
+                if (e.detail > 0 && lastPointer.current === 'mouse') go(() => onSelectCategory('ALL'));
+                else setMenu(!menuOpen);
+              }}
+            >
+              <span>Our Products</span>
+              <ChevronRightIcon size={13} />
+            </button>
+            <MegaMenu
+              open={menuOpen}
+              onSelectCategory={(key) => go(() => onSelectCategory(key))}
+              onOpenCustom={() => go(onOpenCustom)}
+              onPointerEnter={hoverMenu(true)}
+              onPointerLeave={hoverMenu(false)}
+            />
+            <button
+              type="button"
+              className={`header-nav-link ${onAboutPage ? 'is-active' : ''}`}
+              onClick={() => go(onOpenAbout)}
+            >
+              <span>About Us</span>
+            </button>
+            <button type="button" className="header-nav-link" onClick={() => go(onOpenContact)}>
+              <span>Contact Us</span>
+            </button>
+          </nav>
+
           {/* Search Input */}
           <div className="header-search-wrap" ref={searchRef}>
             <div className={`header-search-box ${searchFocused ? 'is-focused' : ''}`}>
@@ -165,7 +261,12 @@ export default function Header({
                   placeholder=""
                   value={query}
                   onFocus={() => setSearchFocused(true)}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onClick={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchFocused(true);
+                    setMenu(false);
+                  }}
                   aria-label="Search furniture, collections, or spaces"
                 />
                 {!query && !searchFocused && (
@@ -173,7 +274,7 @@ export default function Header({
                     className={`search-typewriter ${isFadingPrompt ? 'is-fading' : ''}`}
                     aria-hidden="true"
                   >
-                    <span>{SEARCH_PROMPT.slice(0, charCount)}</span>
+                    <span>{prompt.slice(0, charCount)}</span>
                     <span className="search-caret" />
                   </span>
                 )}
@@ -294,10 +395,10 @@ export default function Header({
         />
       )}
 
-      {/* Primary Navigation Row / Mobile Slide-Over Drawer */}
+      {/* Slide-over menu on phones and tablets */}
       <nav
         className={`primary-nav-wrap ${mobileMenuOpen ? 'is-open' : ''}`}
-        aria-label="Main navigation"
+        aria-label="Menu"
         data-lenis-prevent
       >
         <div className="mobile-nav-drawer-head">
@@ -317,38 +418,49 @@ export default function Header({
         </div>
 
         <div className="container-wide primary-nav-inner">
-          {NAV_ITEMS.map((item) => (
-            <div key={item.label} className="nav-item-slot">
-              <button
-                type="button"
-                className={`primary-nav-link ${activeNav === item.label ? 'is-active' : ''}`}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onNavClick(item);
-                  if (item.category && item.category !== 'CUSTOM') {
-                    if (onOpenCategoryPage) {
-                      onOpenCategoryPage(item.category);
-                    } else if (onSelectCategory) {
-                      onSelectCategory(item.category);
-                    }
-                    return;
-                  }
-                  if (item.category) {
-                    onSelectCategory(item.category);
-                  }
-                  if (onGoHome) {
-                    onGoHome(item.target);
-                  } else {
-                    const el = document.getElementById(item.target);
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }
-                  }
-                }}
-              >
-                {item.label}
+          <div className="nav-item-slot is-products">
+            <button
+              type="button"
+              className="primary-nav-link"
+              aria-expanded={drawerProducts}
+              aria-controls="drawer-products"
+              onClick={() => setDrawerProducts((v) => !v)}
+            >
+              Our Products
+            </button>
+            <span className={`mobile-nav-chevron ${drawerProducts ? 'is-open' : ''}`}>
+              <ChevronRightIcon size={15} />
+            </span>
+          </div>
+          {drawerProducts && (
+            <div id="drawer-products" className="drawer-products">
+              {[...CATEGORY_KEYS, 'ALL'].map((key) => (
+                <button key={key} type="button" onClick={() => go(() => onSelectCategory(key))}>
+                  <Img
+                    name={CATEGORY_META[key].menuTile || CATEGORY_META[key].tile || CATEGORY_META[key].cover}
+                    sizes="44px"
+                    max={480}
+                    style={{ objectPosition: CATEGORY_META[key].tileFocus }}
+                  />
+                  <span>{CATEGORY_META[key].label}</span>
+                </button>
+              ))}
+              <button type="button" className="is-custom" onClick={() => go(onOpenCustom)}>
+                Custom Furniture
               </button>
-              <ChevronRightIcon size={15} className="mobile-nav-chevron" />
+            </div>
+          )}
+          {[
+            ['About Us', onOpenAbout],
+            ['Contact Us', onOpenContact],
+          ].map(([label, action]) => (
+            <div key={label} className="nav-item-slot">
+              <button type="button" className="primary-nav-link" onClick={() => go(action)}>
+                {label}
+              </button>
+              <span className="mobile-nav-chevron">
+                <ChevronRightIcon size={15} />
+              </span>
             </div>
           ))}
         </div>

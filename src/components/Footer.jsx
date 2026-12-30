@@ -1,14 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { CATEGORY_KEYS, CATEGORY_META } from '../data/catalog';
 
 export default function Footer({
   onSelectCategory,
   onGoHome,
-  onOpenTrackOrder,
+  onOpenAbout,
   onOpenInfoModal,
   onOpenCustom,
   onNotify,
 }) {
+  const [comingSoon, setComingSoon] = useState(null); // { store, key } while the note shows
+  useEffect(() => {
+    if (!comingSoon) return undefined;
+    const id = setTimeout(() => setComingSoon(null), 2400);
+    return () => clearTimeout(id);
+  }, [comingSoon]);
+  const showSoon = (store) => setComingSoon((prev) => ({ store, key: (prev?.key || 0) + 1 }));
+  const soonNote = (store) => (
+    <span className="store-soon-slot" role="status">
+      {comingSoon?.store === store && (
+        <span key={comingSoon.key} className="store-soon">
+          Coming Soon
+        </span>
+      )}
+    </span>
+  );
+
   const scrollToAndFilter = (category, sectionId = 'collections') => {
     if (category) {
       onSelectCategory(category);
@@ -42,54 +59,7 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Col 2: CUSTOMER SERVICE */}
-          <div className="footer-col">
-            <h4 className="footer-col-title">CUSTOMER SERVICE</h4>
-            <ul className="footer-links">
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Payment Options', 'We accept Visa, Mastercard, PayPal, American Express, Diners Club, RuPay, ICICI & Axis Bank EMI, and UPI.')}>
-                  Payment Options
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={onOpenTrackOrder}>
-                  Track Order
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Returns & Exchanges', 'Enjoy a 14-day hassle-free inspection window on standard teak pieces and dedicated repair support on custom commissions.')}>
-                  Returns &amp; Exchanges
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Find Teakasso Stores', 'Experience our flagship teak showrooms in Bengaluru, Mumbai, New Delhi, Hyderabad, and Pune.')}>
-                  Find Teakasso Stores
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Warranty Registration', 'Every Teakasso piece carries a 5-Year Craftsmanship & Timber Structural Warranty.')}>
-                  Warranty Registration
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Care & Maintenance', 'Wipe with a dry cotton cloth and nourish annual outdoor teak grain with cold-pressed teak oil.')}>
-                  Care &amp; Maintenance
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onOpenInfoModal('Assembly Guide', 'Complimentary white-glove delivery and on-site installation across India.')}>
-                  Assembly Guide
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNotify('Cookie preferences saved')}>
-                  Cookie Settings
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 3: CONTACT US */}
+          {/* Col 2: CONTACT US */}
           <div className="footer-col">
             <h4 className="footer-col-title">CONTACT US</h4>
             <ul className="footer-links">
@@ -112,12 +82,12 @@ export default function Footer({
             </ul>
           </div>
 
-          {/* Col 4: ABOUT TEAKASSO */}
+          {/* Col 3: ABOUT TEAKASSO */}
           <div className="footer-col">
             <h4 className="footer-col-title">ABOUT TEAKASSO</h4>
             <ul className="footer-links">
               <li>
-                <button type="button" onClick={() => scrollToAndFilter(null, 'about')}>
+                <button type="button" onClick={onOpenAbout}>
                   Our Story
                 </button>
               </li>
@@ -137,49 +107,55 @@ export default function Footer({
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => scrollToAndFilter(null, 'about')}>
+                <button type="button" onClick={onOpenAbout}>
                   Design Philosophy
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Col 5: App Download, Socials, WhatsApp, Hours */}
+          {/* Col 4: App Download, Socials, WhatsApp, Hours */}
           <div className="footer-col footer-right-col">
             <h4 className="footer-col-title footer-app-title">Download Teakasso App</h4>
             <div className="footer-store-badges">
-              <button
-                type="button"
-                className="store-badge-btn"
-                onClick={() => onNotify('Teakasso iOS App launching on the App Store')}
-                aria-label="Download on the App Store"
-              >
-                <svg width="20" height="24" viewBox="0 0 24 28" fill="#ffffff">
-                  <path d="M19.5 14.8c0-3 2.5-4.5 2.6-4.6-1.4-2.1-3.6-2.4-4.4-2.4-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 .1-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.5 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.7-2.9 1.1-1.7 1.6-3.3 1.6-3.4-.1 0-3.3-1.3-3.3-4.9zM16.5 5.8c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.4.1 2.7-.7 3.5-1.7z" />
-                </svg>
-                <span className="store-badge-copy">
-                  <small>Download on the</small>
-                  <strong>App Store</strong>
-                </span>
-              </button>
+              <span className="store-badge-wrap">
+                <button
+                  type="button"
+                  className="store-badge-btn"
+                  onClick={() => showSoon('apple')}
+                  aria-label="Download on the App Store"
+                >
+                  <svg width="20" height="24" viewBox="0 0 24 28" fill="#ffffff">
+                    <path d="M19.5 14.8c0-3 2.5-4.5 2.6-4.6-1.4-2.1-3.6-2.4-4.4-2.4-1.8-.2-3.6 1.1-4.5 1.1-.9 0-2.4-1.1-3.9-1-2 .1-3.9 1.2-4.9 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.5 2.2 3.1 3.8 3 1.5-.1 2.1-1 3.9-1 1.8 0 2.3 1 3.9 1 1.6 0 2.7-1.5 3.7-2.9 1.1-1.7 1.6-3.3 1.6-3.4-.1 0-3.3-1.3-3.3-4.9zM16.5 5.8c.8-1 1.4-2.4 1.2-3.8-1.2.1-2.7.8-3.5 1.8-.8.9-1.4 2.3-1.2 3.7 1.4.1 2.7-.7 3.5-1.7z" />
+                  </svg>
+                  <span className="store-badge-copy">
+                    <small>Download on the</small>
+                    <strong>App Store</strong>
+                  </span>
+                </button>
+                {soonNote('apple')}
+              </span>
 
-              <button
-                type="button"
-                className="store-badge-btn"
-                onClick={() => onNotify('Teakasso Android App available on Google Play')}
-                aria-label="Get it on Google Play"
-              >
-                <svg width="20" height="22" viewBox="0 0 24 26" fill="none">
-                  <path d="M1.5 1.4C1.2 1.7 1 2.2 1 2.9v20.2c0 .7.2 1.2.5 1.5l.1.1 11.3-11.3v-.3L1.6 1.3l-.1.1z" fill="#32BBFF" />
-                  <path d="M16.7 17.2l-3.8-3.8v-.3l3.8-3.8.1.1 4.5 2.5c1.3.7 1.3 1.9 0 2.7l-4.5 2.5-.1.1z" fill="#FFCE00" />
-                  <path d="M16.8 17.1L12.9 13.2 1.5 24.6c.4.4 1.1.5 1.9 0l13.4-7.5z" fill="#F14336" />
-                  <path d="M16.8 9.3L3.4 1.8C2.6 1.3 1.9 1.4 1.5 1.8L12.9 13.2l3.9-3.9z" fill="#00F076" />
-                </svg>
-                <span className="store-badge-copy">
-                  <small>GET IT ON</small>
-                  <strong>Google Play</strong>
-                </span>
-              </button>
+              <span className="store-badge-wrap">
+                <button
+                  type="button"
+                  className="store-badge-btn"
+                  onClick={() => showSoon('google')}
+                  aria-label="Get it on Google Play"
+                >
+                  <svg width="20" height="22" viewBox="0 0 24 26" fill="none">
+                    <path d="M1.5 1.4C1.2 1.7 1 2.2 1 2.9v20.2c0 .7.2 1.2.5 1.5l.1.1 11.3-11.3v-.3L1.6 1.3l-.1.1z" fill="#32BBFF" />
+                    <path d="M16.7 17.2l-3.8-3.8v-.3l3.8-3.8.1.1 4.5 2.5c1.3.7 1.3 1.9 0 2.7l-4.5 2.5-.1.1z" fill="#FFCE00" />
+                    <path d="M16.8 17.1L12.9 13.2 1.5 24.6c.4.4 1.1.5 1.9 0l13.4-7.5z" fill="#F14336" />
+                    <path d="M16.8 9.3L3.4 1.8C2.6 1.3 1.9 1.4 1.5 1.8L12.9 13.2l3.9-3.9z" fill="#00F076" />
+                  </svg>
+                  <span className="store-badge-copy">
+                    <small>GET IT ON</small>
+                    <strong>Google Play</strong>
+                  </span>
+                </button>
+                {soonNote('google')}
+              </span>
             </div>
 
             <h4 className="footer-col-title footer-social-title">Follow Us With</h4>
